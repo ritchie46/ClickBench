@@ -7017,15 +7017,3033 @@
      "reported_time": 2.848
     }
    ]
-  }
- ],
- "missing": [
+  },
   {
    "directory": "rayforce",
-   "machine": null,
-   "error": "no result and no log yet"
+   "system": "Rayforce",
+   "machine": "c6a.metal",
+   "proprietary": "no",
+   "tuned": "no",
+   "tags": [
+    "C",
+    "column-oriented",
+    "embedded"
+   ],
+   "repo": "ClickHouse/ClickBench",
+   "branch": "main",
+   "commit": "4a46efe79210b565314689d696294a35033ad2c3",
+   "translator": "anthropic:claude-opus-5-5",
+   "translations": {
+    "q001": "(do (let o (xasc (select {from: hits UserID: UserID SearchEngineID: SearchEngineID EventTime: EventTime WatchID: WatchID where: (and (!= SearchEngineID 0) (within EventDate [2013.07.01 2013.07.07]))}) [UserID EventTime WatchID])) (let u (select {from: o by: UserID fe: (first SearchEngineID) engines: (count (distinct SearchEngineID))})) (let g (select {from: u by: {first_engine: fe} users: (count engines) switchers: (sum (if (> engines 1) 1 0))})) (let r (select {from: g first_engine: first_engine users: users switchers: switchers switch_rate: (/ switchers users) desc: users asc: first_engine})) (take r (min 20 (count r))))",
+    "q002": "(do (let g (select {from: hits by: CounterID users: (count (distinct UserID)) c: (count UserID)})) (let th (* 10 (avg (at g 'users)))) (let r (select {from: g where: (> users th) desc: users asc: CounterID})) (take r (min 30 (count r))))",
+    "q003": "(do (let m (select {from: (select {from: hits by: MobilePhoneModel users: (count (distinct UserID)) c: (count UserID) where: (!= MobilePhoneModel \"\")}) desc: users asc: MobilePhoneModel take: 15})) (let mm (at m 'MobilePhoneModel)) (let r (select {from: hits by: [MobilePhoneModel URLRegionID] rc: (count URLRegionID) where: (in MobilePhoneModel mm)})) (let tp (select {from: (select {from: (select {from: r asc: URLRegionID}) desc: rc}) by: MobilePhoneModel top_region: (first URLRegionID) region_hits: (first rc)})) (let j (inner-join [MobilePhoneModel] m tp)) (select {from: j model: MobilePhoneModel users: users c: c top_region: top_region region_hits: region_hits region_share: (/ region_hits c) desc: users asc: model}))",
+    "q004": "(do (let t (select {from: (select {from: hits by: SearchPhrase hits_cnt: (count SearchPhrase) where: (!= SearchPhrase \"\")}) desc: hits_cnt asc: SearchPhrase take: 40})) (let tl (at t 'SearchPhrase)) (let ok (distinct (at (select {from: hits SearchPhrase: SearchPhrase where: (and (> ResolutionWidth 0) (< ResolutionWidth 1100) (in SearchPhrase tl))}) 'SearchPhrase))) (let t2 (select {from: t where: (in SearchPhrase ok)})) (let P (at t2 'SearchPhrase)) (write \"/tmp/rf_q004_len.txt\" (concat (str-join P \"\\n\") \"\\n\")) (let bs (read-bytes \"/tmp/rf_q004_len.txt\")) (let cs (sums (as 'I64 (or (< bs 128) (> bs 191))))) (let e (at cs (where (== bs 10)))) (let L (- (- e (concat 0 (drop e -1))) 1)) (table [SearchPhrase hits_cnt phrase_len] (list P (at t2 'hits_cnt) L)))",
+    "q005": "(do (let a (distinct (at (select {from: hits UserID: UserID where: (<= EventDate 2013.07.07)}) 'UserID))) (let b (distinct (at (select {from: hits UserID: UserID where: (>= EventDate 2013.07.25)}) 'UserID))) (table [both_weeks first_week_users last_week_users] (list (enlist (count (sect a b))) (enlist (count a)) (enlist (count b)))))",
+    "q006": "(do (let n (select {from: (select {from: hits by: IPNetworkID hit_count: (count IPNetworkID) ac: (sum (if (== IsArtifical 1) 1 0)) rc: (sum (if (> Robotness 0) 1 0)) nc: (sum (if (== CookieEnable 0) 1 0)) region_cnt: (count (distinct RegionID))}) where: (>= hit_count 1000)})) (let s (select {from: n IPNetworkID: IPNetworkID hit_count: hit_count region_cnt: region_cnt risk: (/ (+ (+ (* 3 ac) (* 2 rc)) nc) hit_count) desc: risk asc: IPNetworkID})) (let rr (at s 'risk)) (let rk (+ 1 (maxs (* (as 'I64 (differ rr)) (til (count rr)))))) (let f (table [IPNetworkID hit_count region_cnt risk risk_rank avg_risk] (list (at s 'IPNetworkID) (at s 'hit_count) (at s 'region_cnt) rr rk (take (avg rr) (count rr))))) (take f (min 15 (count f))))",
+    "q007": "(do (let s (xasc (select {from: hits UserID: UserID SearchPhrase: SearchPhrase EventTime: EventTime WatchID: WatchID where: (and (!= SearchPhrase \"\") (within EventDate [2013.07.01 2013.07.07]))}) [UserID EventTime WatchID])) (let u (at s 'UserID)) (let p (as 'STR (at s 'SearchPhrase))) (let prev (if (== u (lag u)) (lag p) \"\")) (let step (if (== prev \"\") \"first\" (== p prev) \"repeat\" (like p (concat prev \"*\")) \"refinement\" (like prev (concat p \"*\")) \"broadening\" \"new_topic\")) (let N (count step)) (let c (table [step_type] (list (as 'SYM step)))) (select {from: (select {from: c by: step_type searches: (count step_type)}) step_type: step_type searches: searches share: (/ searches N) desc: searches asc: step_type}))",
+    "q008": "(do (let bc (first (at (select {from: (select {from: hits by: CounterID c: (count CounterID)}) desc: c asc: CounterID take: 1}) 'CounterID))) (let b (xasc (select {from: hits UserID: UserID WatchID: WatchID s: (+ (+ (+ (* (dd EventTime) 86400) (* (hh EventTime) 3600)) (* (minute EventTime) 60)) (ss EventTime)) where: (and (== CounterID bc) (== IsRefresh 0))}) [UserID s WatchID])) (let u (at b 'UserID)) (let sv (at b 's)) (let gp (filter (- (lead sv) sv) (== u (lead u)))) (let bid (if (< gp 60) 1 (< gp 600) 2 (< gp 1800) 3 4)) (let r (select {from: (select {from: (table [bucket_id] (list bid)) by: bucket_id transitions: (count bucket_id)}) asc: bucket_id})) (let names [\"under_1m\" \"1m_10m\" \"10m_30m\" \"over_30m\"]) (table [bucket_id bucket transitions] (list (at r 'bucket_id) (at names (- (at r 'bucket_id) 1)) (at r 'transitions))))",
+    "q009": "(do (let bad (distinct (at (select {from: hits CounterID: CounterID where: (!= HTTPError 0)}) 'CounterID))) (let r (select {from: (select {from: hits by: CounterID hits_cnt: (count CounterID) users: (count (distinct UserID))}) where: (and (>= hits_cnt 100) (not-in CounterID bad)) desc: hits_cnt asc: CounterID})) (take r (min 25 (count r))))",
+    "q010": "(do (let a (distinct (at (select {from: hits SearchPhrase: SearchPhrase where: (and (!= SearchPhrase \"\") (<= EventDate 2013.07.10))}) 'SearchPhrase))) (let b (distinct (at (select {from: hits SearchPhrase: SearchPhrase where: (and (!= SearchPhrase \"\") (>= EventDate 2013.07.21))}) 'SearchPhrase))) (let P (except a b)) (write \"/tmp/rf_q010_len.txt\" (concat (str-join P \"\\n\") \"\\n\")) (let bs (read-bytes \"/tmp/rf_q010_len.txt\")) (let cs (sums (as 'I64 (or (< bs 128) (> bs 191))))) (let e (at cs (where (== bs 10)))) (let L (- (- e (concat 0 (drop e -1))) 1)) (table [vanished_phrases avg_phrase_len max_phrase_len] (list (enlist (count P)) (enlist (avg L)) (enlist (max L)))))",
+    "q011": "(do (let t5 (at (select {from: (select {from: hits by: CounterID u: (count (distinct UserID))}) desc: u asc: CounterID take: 5}) 'CounterID)) (let d0 (select {from: (select {from: hits by: [CounterID EventDate] c: (count CounterID) where: (in CounterID t5)}) asc: [CounterID EventDate]})) (let d1 (update {month_share: (/ c (sum c)) from: d0 by: CounterID})) (let cid (at d1 'CounterID)) (let cv (at d1 'c)) (let dl (- cv (if (== cid (lag cid)) (lag cv) 0))) (let d2 (table [CounterID EventDate c month_share day_delta] (list cid (at d1 'EventDate) cv (at d1 'month_share) dl))) (let e (select {from: d2 asc: CounterID desc: c})) (let ec (at e 'CounterID)) (let ev (at e 'c)) (let ng (differ ec)) (let cs (sums (as 'I64 (or ng (differ ev))))) (let rk (+ 1 (- cs (maxs (* (as 'I64 ng) cs))))) (let f (table [CounterID EventDate c month_share drk day_delta] (list ec (at e 'EventDate) ev (at e 'month_share) rk (at e 'day_delta)))) (let r (select {from: f where: (<= drk 3) asc: [CounterID drk EventDate]})) (take r (min 100 (count r))))",
+    "q012": "(do (let s (select {from: hits by: UserID phrases: (count (distinct SearchPhrase)) where: (!= SearchPhrase \"\")})) (let a (select {from: hits by: UserID ad_hits: (count UserID) where: (!= AdvEngineID 0)})) (let j (inner-join [UserID] s a)) (select {from: (select {from: j by: {phrase_bucket: (if (>= phrases 10) 10 phrases)} users: (count UserID) total_ad_hits: (sum ad_hits) avg_ad_hits: (avg ad_hits)}) asc: phrase_bucket}))",
+    "q013": "(do (let t (xasc (select {from: hits UserID: UserID ClientIP: ClientIP EventTime: EventTime WatchID: WatchID where: (== EventDate 2013.07.15)}) [UserID EventTime WatchID])) (let u (at t 'UserID)) (let et (at t 'EventTime)) (let sm (as 'I64 (and (== u (lag u)) (== et (lag et))))) (let t2 (table [UserID ClientIP same] (list u (at t 'ClientIP) sm))) (let r (select {from: (select {from: t2 by: UserID day_hits: (count UserID) same_second_hits: (sum same) ips: (count (distinct ClientIP))}) where: (>= day_hits 20) desc: [same_second_hits day_hits] asc: UserID})) (take r (min 25 (count r))))",
+    "q014": "(do (let c0 (select {from: (select {from: hits by: RefererCategoryID c: (count RefererCategoryID) where: (!= SearchPhrase \"\")}) desc: c asc: RefererCategoryID})) (let cats (at (take c0 (min 5 (count c0))) 'RefererCategoryID)) (let p (select {from: hits by: [RefererCategoryID SearchPhrase] users: (count (distinct UserID)) hit_cnt: (count UserID) where: (and (!= SearchPhrase \"\") (in RefererCategoryID cats))})) (let q (select {from: (select {from: p asc: SearchPhrase}) asc: RefererCategoryID desc: [users hit_cnt]})) (let cid (at q 'RefererCategoryID)) (let ix (til (count cid))) (let rnv (+ 1 (- ix (maxs (* (as 'I64 (differ cid)) ix))))) (let f (table [RefererCategoryID rn SearchPhrase users hit_cnt] (list cid rnv (at q 'SearchPhrase) (at q 'users) (at q 'hit_cnt)))) (select {from: f where: (<= rn 3)}))",
+    "q015": "(do (let a (distinct (at (select {from: hits UserID: UserID where: (and (!= AdvEngineID 0) (<= EventDate 2013.07.07))}) 'UserID))) (let b (distinct (at (select {from: hits UserID: UserID where: (> EventDate 2013.07.07)}) 'UserID))) (table [churned_ad_users week1_ad_users] (list (enlist (count (except a b))) (enlist (count a)))))",
+    "q016": "(do (let a (select {from: (select {from: hits by: SearchPhrase ca: (count SearchPhrase) where: (and (!= SearchPhrase \"\") (<= EventDate 2013.07.15))}) where: (>= ca 20)})) (let b (select {from: (select {from: hits by: SearchPhrase cb: (count SearchPhrase) where: (and (!= SearchPhrase \"\") (> EventDate 2013.07.15))}) where: (>= cb 20)})) (let j (full-join [SearchPhrase] a b)) (let r (select {from: j phrase: SearchPhrase first_half: (fill 0 ca) second_half: (fill 0 cb) growth: (- (fill 0 cb) (fill 0 ca)) desc: growth asc: phrase})) (take r (min 25 (count r))))",
+    "q017": "(do (let ok (distinct (at (select {from: hits RegionID: RegionID where: (and (== ResolutionWidth 0) (== JavascriptEnable 0))}) 'RegionID))) (let r (select {from: (select {from: hits by: RegionID cookieless_hits: (count RegionID) where: (== CookieEnable 0)}) where: (in RegionID ok) desc: cookieless_hits asc: RegionID})) (take r (min 20 (count r))))",
+    "q018": "(do (let pd (select {from: hits by: {SearchPhrase: SearchPhrase d: (dd EventDate)} c: (count SearchPhrase) where: (!= SearchPhrase \"\")})) (let tp (at (select {from: (select {from: pd by: SearchPhrase s: (sum c)}) desc: s asc: SearchPhrase take: 200}) 'SearchPhrase)) (let x (select {from: pd where: (in SearchPhrase tp) asc: [SearchPhrase d]})) (let ph (at x 'SearchPhrase)) (let dv (at x 'd)) (let cv (at x 'c)) (let jp (- cv (if (== ph (lag ph)) (lag cv) 0))) (let f (table [SearchPhrase d c jump] (list ph dv cv jp))) (let r (select {from: f where: (> d 1) desc: jump asc: [SearchPhrase d]})) (take r (min 20 (count r))))",
+    "q019": "(do (let b (select {from: hits by: {band: (if (== Age 0) 0 (< Age 18) 1 (< Age 25) 2 (< Age 35) 3 (< Age 45) 4 5) MobilePhone: MobilePhone} users: (count (distinct UserID)) where: (!= MobilePhone 0)})) (let q (select {from: (select {from: b asc: MobilePhone}) asc: band desc: users})) (let bd (at q 'band)) (let us (at q 'users)) (let ix (til (count bd))) (let rk (+ 1 (- (maxs (* (as 'I64 (or (differ bd) (differ us))) ix)) (maxs (* (as 'I64 (differ bd)) ix))))) (let names [\"0_unknown\" \"1_under18\" \"2_18_24\" \"3_25_34\" \"4_35_44\" \"5_45plus\"]) (let f (table [age_band MobilePhone users rnk] (list (at names bd) (at q 'MobilePhone) us rk))) (let r (select {from: f where: (<= rnk 3)})) (take r (min 100 (count r))))",
+    "q020": "(do (let us (at (select {from: (select {from: hits by: UserID np: (count (distinct SearchPhrase)) where: (like SearchPhrase \"* * *\")}) where: (>= np 3)}) 'UserID)) (let r (select {from: (select {from: hits by: OS hits_cnt: (count OS) users: (count (distinct UserID)) java_rate: (avg JavaEnable) where: (in UserID us)}) desc: users asc: OS})) (take r (min 20 (count r))))",
+    "q021": "(do (let a (distinct (at (select {from: hits CounterID: CounterID where: (!= SearchPhrase \"\")}) 'CounterID))) (let b (distinct (at (select {from: hits CounterID: CounterID where: (!= AdvEngineID 0)}) 'CounterID))) (table [search_counters paid_counters both_counters] (list (enlist (count a)) (enlist (count b)) (enlist (count (sect a b))))))",
+    "q022": "(do (let ids (distinct (at (select {from: hits CounterID: CounterID where: (!= OpenstatAdID \"\")}) 'CounterID))) (select {from: hits by: CounterClass hits_total: (count CounterID) search_hits: (sum (if (!= SearchEngineID 0) 1 0)) adv_hits: (sum (if (!= AdvEngineID 0) 1 0)) where: (in CounterID ids) asc: CounterClass}))",
+    "q023": "(do (let d (select {from: (select {from: hits by: {ClientIP: ClientIP dom: (as 'I64 (dd EventDate))} users: (count (distinct UserID)) where: (within EventDate [2013.07.01 2013.07.31])}) where: (>= users 5)})) (let b (select {from: d ClientIP: ClientIP dom: (- dom 1) users_b: users})) (select {from: (inner-join [ClientIP dom] d b) by: {day_of_month: dom} persistent_ips: (count ClientIP) users_day: (sum users) users_next_day: (sum users_b) max_users_next_day: (max users_b) asc: day_of_month}))",
+    "q024": "(do (let s (xasc (select {from: hits UserID: UserID SearchPhrase: SearchPhrase EventTime: EventTime WatchID: WatchID where: (and (!= SearchPhrase \"\") (== EventDate 2013.07.15))}) [UserID EventTime WatchID])) (let pu (lag (at s 'UserID))) (let pp (lag (at s 'SearchPhrase))) (let f (and (== (at s 'UserID) pu) (!= (at s 'SearchPhrase) pp))) (let t (table [UserID sw] (list (at s 'UserID) (as 'I64 f)))) (let u (select {from: t by: UserID switches: (sum sw)})) (select {from: u by: switches users: (count UserID) asc: switches take: 50}))",
+    "q025": "(do (let a (select {from: hits by: [AdvEngineID UserID] n: (count UserID) where: (and (!= AdvEngineID 0) (within EventDate [2013.07.01 2013.07.10]))})) (let uids (distinct (at a 'UserID))) (let e (select {from: hits by: UserID user_hits: (count UserID) active_days: (count (distinct EventDate)) where: (in UserID uids)})) (let j (inner-join [UserID] (select {from: a AdvEngineID: AdvEngineID UserID: UserID}) e)) (select {from: j by: AdvEngineID users: (count UserID) avg_hits_per_user: (/ (round (* (avg user_hits) 100)) 100) avg_active_days: (/ (round (* (avg active_days) 100)) 100) loyal_users: (sum (if (>= active_days 7) 1 0)) desc: users asc: AdvEngineID}))",
+    "q026": "(do (let g (select {from: (select {from: hits by: [OS SearchEngineID] max_fetch: (max FetchTiming) avg_fetch: (avg FetchTiming) c: (count FetchTiming) where: (and (!= SearchEngineID 0) (> FetchTiming 0))}) where: (>= c 20)})) (let dt (select {from: (select {from: g by: [OS max_fetch] n: (count c)}) asc: OS desc: max_fetch})) (let os (at dt 'OS)) (let idx (til (count os))) (let rk (+ 1 (- idx (maxs (* idx (as 'I64 (differ os))))))) (let r (table [OS max_fetch rnk] (list os (at dt 'max_fetch) rk))) (let j (inner-join [OS max_fetch] g r)) (select {from: j OS: OS SearchEngineID: SearchEngineID max_fetch: max_fetch avg_fetch: (/ (round (* avg_fetch 10)) 10) c: c rnk: rnk where: (<= rnk 2) asc: [OS rnk SearchEngineID] take: 100}))",
+    "q027": "(do (let t (select {from: hits by: URLRegionID hits_cnt: (count URLRegionID) desc: hits_cnt asc: URLRegionID take: 10})) (let ids (at t 'URLRegionID)) (let p (select {from: hits by: URLRegionID distinct_phrases: (count (distinct SearchPhrase)) where: (and (!= SearchPhrase \"\") (in URLRegionID ids))})) (let j (left-join [URLRegionID] t p)) (select {from: j URLRegionID: URLRegionID hits_cnt: hits_cnt distinct_phrases: (fill 0 distinct_phrases) desc: hits_cnt asc: URLRegionID}))",
+    "q028": "(do (let g (select {from: hits by: [EventDate OS] u: (count (distinct UserID))})) (let dt (select {from: (select {from: g by: [EventDate u] n: (count OS)}) asc: EventDate desc: u})) (let ed (at dt 'EventDate)) (let idx (til (count ed))) (let rkv (+ 1 (- idx (maxs (* idx (as 'I64 (differ ed))))))) (let r (table [EventDate u rk] (list ed (at dt 'u) rkv))) (let j (select {from: (inner-join [EventDate u] g r) where: (<= rk 3)})) (select {from: j by: OS days_in_top3: (count rk) best_rank: (min rk) days_at_first: (sum (if (== rk 1) 1 0)) desc: days_in_top3 asc: OS}))",
+    "q029": "(do (let ra (distinct (at (select {from: hits RegionID: RegionID where: (!= AdvEngineID 0)}) 'RegionID))) (let rs (distinct (at (select {from: hits RegionID: RegionID where: (!= SearchEngineID 0)}) 'RegionID))) (let ids (except ra rs)) (select {from: hits by: RegionID adv_hits: (count RegionID) users: (count (distinct UserID)) ips: (count (distinct ClientIP)) where: (and (!= AdvEngineID 0) (in RegionID ids)) desc: adv_hits asc: RegionID take: 20}))",
+    "q030": "(do (let sr (select {from: (select {from: hits by: UserID np: (count (distinct SearchPhrase)) where: (!= SearchPhrase \"\")}) where: (>= np 5)})) (let ids (at sr 'UserID)) (select {from: hits by: {screen_class: (if (< ResolutionHeight 600) \"small\" (< ResolutionHeight 900) \"medium\" \"large\")} hits_cnt: (count UserID) users: (count (distinct UserID)) where: (and (> ResolutionHeight 0) (in UserID ids)) desc: hits_cnt asc: screen_class}))",
+    "q031": "(do (let tos (at (select {from: hits by: OS c: (count OS) desc: c asc: OS take: 5}) 'OS)) (let g0 (select {from: hits by: [OS UserAgentMinor] hits_cnt: (count OS) where: (and (!= UserAgentMinor \"\") (in OS tos))})) (let g (select {from: g0 OS: OS UserAgentMinor: UserAgentMinor hits_cnt: hits_cnt nc: (neg hits_cnt) asc: [OS nc UserAgentMinor]})) (let os (at g 'OS)) (let idx (til (count os))) (let rnv (+ 1 (- idx (maxs (* idx (as 'I64 (differ os))))))) (let t (table [OS UserAgentMinor hits_cnt rn] (list os (at g 'UserAgentMinor) (at g 'hits_cnt) rnv))) (select {from: t where: (<= rn 3)}))",
+    "q032": "(do (let ids (distinct (at (select {from: hits UserID: UserID where: (and (== AdvEngineID 0) (!= SearchPhrase \"\"))}) 'UserID))) (let a (select {from: hits by: UserID first_adv_day: (min EventDate) adv_hits: (count UserID) gclid_hits: (sum HasGCLID) where: (!= AdvEngineID 0)})) (select {from: a by: first_adv_day users: (count UserID) adv_hits_total: (sum adv_hits) gclid_hits_total: (sum gclid_hits) where: (in UserID ids) asc: first_adv_day}))",
+    "q033": "(do (let w (select {from: hits SearchEngineID: SearchEngineID SearchPhrase: SearchPhrase IsNotBounce: IsNotBounce m: (like Title (concat \"*\" (as 'STR SearchPhrase) \"*\")) where: (and (!= SearchPhrase \"\") (!= Title \"\"))})) (let g (select {from: w by: SearchEngineID searches: (count m) title_match: (sum (if m 1 0)) engaged_when_match: (avg (if m IsNotBounce 0Nh)) phrases: (count (distinct SearchPhrase))})) (select {from: g SearchEngineID: SearchEngineID searches: searches title_match: title_match title_match_rate: (/ title_match searches) engaged_when_match: engaged_when_match phrases: phrases where: (>= searches 100) desc: searches asc: SearchEngineID}))",
+    "q034": "(do (let dly (select {from: hits by: EventDate n_hits: (count EventDate) users: (count (distinct UserID))})) (let wkl (select {from: dly by: {wk: (trunc 'week EventDate)} active_days: (count n_hits) week_hits: (sum n_hits) peak_day_hits: (max n_hits) avg_daily_users: (avg users) asc: wk})) (let wh (at wkl 'week_hits)) (let chg (- wh (fill 0 (lag wh)))) (select {from: (update {week_change: chg from: wkl}) wk_month: (mm wk) wk_day: (dd wk) active_days: active_days week_hits: week_hits peak_day_hits: peak_day_hits avg_daily_users: avg_daily_users week_change: week_change asc: [wk_month wk_day]}))",
+    "q035": "(do (let mb (at (select {from: hits by: SearchPhrase c: (count SearchPhrase) where: (and (!= SearchPhrase \"\") (== IsMobile 1)) desc: c asc: SearchPhrase take: 200}) 'SearchPhrase)) (let dk (at (select {from: hits by: SearchPhrase c: (count SearchPhrase) where: (and (!= SearchPhrase \"\") (== IsMobile 0)) desc: c asc: SearchPhrase take: 200}) 'SearchPhrase)) (let bl (sect mb dk)) (let g (select {from: hits by: SearchPhrase mobile_hits: (sum (if (== IsMobile 1) 1 0)) desktop_hits: (sum (if (== IsMobile 0) 1 0)) n: (count SearchPhrase) where: (in SearchPhrase bl)})) (select {from: g SearchPhrase: SearchPhrase mobile_hits: mobile_hits desktop_hits: desktop_hits mobile_share: (/ mobile_hits n) desc: mobile_share asc: SearchPhrase take: 20}))",
+    "q036": "(do (let ea (select {from: (select {from: hits by: IPNetworkID early_hits: (count IPNetworkID) where: (<= EventDate 2013.07.15)}) where: (>= early_hits 50)})) (let lb (select {from: (select {from: hits by: IPNetworkID late_hits: (count IPNetworkID) where: (> EventDate 2013.07.15)}) where: (>= late_hits 50)})) (select {from: (inner-join [IPNetworkID] ea lb) IPNetworkID: IPNetworkID early_hits: early_hits late_hits: late_hits growth: (- late_hits early_hits) desc: growth asc: IPNetworkID take: 20}))",
+    "q037": "(select {from: (select {from: hits by: OS referred: (count OS) https_refs: (sum (if (like Referer \"https://*\") 1 0)) http_refs: (sum (if (like Referer \"http://*\") 1 0)) with_query: (sum (if (like Referer \"*[?]*\") 1 0)) distinct_referers: (count (distinct RefererHash)) where: (!= Referer \"\")}) where: (>= referred 1000) desc: referred asc: OS take: 15})",
+    "q038": "(do (let sr (distinct (at (select {from: hits RefererRegionID: RefererRegionID where: (> SearchEngineID 0)}) 'RefererRegionID))) (let ar (distinct (at (select {from: hits RefererRegionID: RefererRegionID where: (> AdvEngineID 0)}) 'RefererRegionID))) (table [search_only_regions ad_only_regions shared_regions] (list (enlist (count (except sr ar))) (enlist (count (except ar sr))) (enlist (count (sect sr ar))))))",
+    "q039": "(do (let nb (distinct (at (select {from: hits UserID: UserID where: (== IsNotBounce 1)}) 'UserID))) (select {from: hits by: URLCategoryID pure_bouncers: (count (distinct UserID)) where: (not-in UserID nb) desc: pure_bouncers asc: URLCategoryID take: 20}))",
+    "q040": "(do (let g (select {from: hits by: {EventDate: EventDate peak_hour: (hh EventTime)} peak_hits: (count EventDate) where: (== IsRefresh 0)})) (let tot (select {from: g by: EventDate day_total: (sum peak_hits)})) (let s (select {from: g EventDate: EventDate peak_hour: peak_hour peak_hits: peak_hits nc: (neg peak_hits) asc: [EventDate nc peak_hour]})) (let pk (filter s (differ (at s 'EventDate)))) (select {from: (inner-join [EventDate] pk tot) EventDate: EventDate peak_hour: peak_hour peak_hits: peak_hits peak_share: (/ peak_hits day_total) asc: EventDate}))",
+    "q041": "(do (let o (select {from: hits by: UserID organic_hits: (count UserID) engines: (count (distinct SearchEngineID)) where: (and (!= SearchEngineID 0) (== AdvEngineID 0))})) (let p (select {from: hits by: UserID paid_hits: (count UserID) where: (!= AdvEngineID 0)})) (let j (inner-join [UserID] o p)) (select {from: j by: engines users: (count UserID) sum_organic: (sum organic_hits) sum_paid: (sum paid_hits) asc: engines}))",
+    "q042": "(do (let t (select {from: hits by: [HitColor EventDate] n_hits: (count EventDate)})) (let s (select {from: t HitColor: HitColor EventDate: EventDate n_hits: n_hits nn: (neg n_hits) one: 1 asc: [HitColor nn]})) (let s2 (update {rn: (sums one) from: s by: HitColor})) (let s3 (update {rk: (min rn) from: s2 by: [HitColor n_hits]})) (select {from: s3 HitColor: HitColor d: (dd EventDate) n_hits: n_hits rk: rk where: (<= rk 2) asc: [HitColor rk d]}))",
+    "q043": "(do (let m1 (distinct (at (select {from: hits u: UserAgentMajor where: (== IsMobile 1)}) 'u))) (let m0 (distinct (at (select {from: hits u: UserAgentMajor where: (== IsMobile 0)}) 'u))) (let s (sect m1 m0)) (select {from: hits by: UserAgentMajor mobile_ad_hits: (sum (if (== IsMobile 1) 1 0)) desktop_ad_hits: (sum (if (== IsMobile 0) 1 0)) users: (count (distinct UserID)) where: (and (!= AdvEngineID 0) (in UserAgentMajor s)) desc: users asc: UserAgentMajor take: 20}))",
+    "q044": "(do (let clen (fn [p] (write \"/tmp/rf_clen.txt\" (str-join p \"\\n\")) (let bb (read-bytes \"/tmp/rf_clen.txt\")) (let nlm (== bb 10)) (let ldm (and (not nlm) (or (< bb 128) (> bb 191)))) (at (select {from: (table [k c] (list (sums (as 'I64 nlm)) (as 'I64 ldm))) by: k n: (sum c) asc: k}) 'n))) (let dt (first (at (select {from: hits by: EventDate c: (count EventDate) where: (!= SearchPhrase \"\") desc: c asc: EventDate take: 1}) 'EventDate))) (let g (select {from: hits by: SearchPhrase hit_cnt: (count SearchPhrase) ips: (count (distinct ClientIP)) where: (and (!= SearchPhrase \"\") (== EventDate dt))})) (let ln (clen (at g 'SearchPhrase))) (let g2 (update {phrase_len: ln from: g})) (select {from: g2 SearchPhrase: SearchPhrase hit_cnt: hit_cnt ips: ips phrase_len: phrase_len where: (> phrase_len 20) desc: [ips hit_cnt] asc: SearchPhrase take: 15}))",
+    "q045": "(do (let bad (distinct (at (select {from: hits m: MobilePhoneModel where: (!= AdvEngineID 0)}) 'm))) (select {from: hits by: MobilePhoneModel searches: (count MobilePhoneModel) phrases: (count (distinct SearchPhrase)) where: (and (!= MobilePhoneModel \"\") (!= SearchPhrase \"\") (not-in MobilePhoneModel bad)) desc: searches asc: MobilePhoneModel take: 20}))",
+    "q046": "(do (let c (select {from: (select {from: hits by: [IsOldCounter CounterID] hits_cnt: (count CounterID) search_hits: (sum (if (!= SearchPhrase \"\") 1 0))}) where: (>= hits_cnt 100)})) (select {from: c by: IsOldCounter counters: (count CounterID) total_search_hits: (sum search_hits) total_hits: (sum hits_cnt) pooled_search_share: (/ (sum search_hits) (sum hits_cnt)) search_dominated: (sum (if (> (* search_hits 2) hits_cnt) 1 0)) asc: IsOldCounter}))",
+    "q047": "(do (let t (select {from: hits by: {d: (dd EventDate) hr: (hh EventTime)} searches: (count EventDate) where: (!= SearchPhrase \"\")})) (let s (select {from: t d: d hr: hr searches: searches ns: (neg searches) asc: [d ns hr]})) (select {from: s by: d hr: (first hr) searches: (first searches) asc: d}))",
+    "q048": "(do (let tr (select {from: hits by: RefererHash pv: (count RefererHash) where: (!= Referer \"\") desc: pv asc: RefererHash take: 10})) (let hs (at tr 'RefererHash)) (let m (select {from: hits by: [RefererHash IsMobile] c: (count IsMobile) eng: (sum IsNotBounce) where: (in RefererHash hs)})) (let j (inner-join [RefererHash] tr m)) (select {from: j RefererHash: RefererHash pv: pv IsMobile: IsMobile c: c engage_rate: (/ eng c) desc: pv asc: [RefererHash IsMobile]}))",
+    "q049": "(do (let clen (fn [p] (write \"/tmp/rf_clen.txt\" (str-join p \"\\n\")) (let bb (read-bytes \"/tmp/rf_clen.txt\")) (let nlm (== bb 10)) (let ldm (and (not nlm) (or (< bb 128) (> bb 191)))) (at (select {from: (table [k c] (list (sums (as 'I64 nlm)) (as 'I64 ldm))) by: k n: (sum c) asc: k}) 'n))) (let g (select {from: hits by: SearchPhrase cnt: (count SearchPhrase) where: (!= SearchPhrase \"\")})) (let ln (clen (at g 'SearchPhrase))) (let cn (at g 'cnt)) (let av (/ (sum (* ln cn)) (sum cn))) (let lp (filter (at g 'SearchPhrase) (> ln (* av 2)))) (select {from: hits by: SearchEngineID long_searches: (count SearchEngineID) phrases: (count (distinct SearchPhrase)) where: (and (!= SearchPhrase \"\") (in SearchPhrase lp)) desc: long_searches asc: SearchEngineID take: 20}))",
+    "q050": "(do (let au (distinct (at (select {from: hits u: UserID where: (!= AdvEngineID 0)}) 'u))) (select {from: hits by: SearchEngineID searchers: (count (distinct UserID)) searches: (count UserID) where: (and (!= SearchPhrase \"\") (in UserID au)) desc: searchers asc: SearchEngineID take: 20}))",
+    "q051": "(do (let net (select {from: (select {from: hits by: IPNetworkID hit_count: (count IPNetworkID) avg_dns: (avg DNSTiming)}) where: (>= hit_count 200) asc: [avg_dns IPNetworkID]})) (let nn (count net)) (let q (div nn 10)) (let r (% nn 10)) (let i (til nn)) (let dcl (if (< i (* r (+ q 1))) (+ 1 (div i (+ q 1))) (+ (+ 1 r) (div (- i (* r (+ q 1))) (max q 1))))) (let tl (update {decile: dcl from: net})) (select {from: tl by: decile network_count: (count decile) min_avg_dns: (min avg_dns) max_avg_dns: (max avg_dns) hits_total: (sum hit_count) asc: decile}))",
+    "q052": "(do (let t (select {from: hits by: {day_of_month: (dd EventDate) RegionID: RegionID} suspicious_hits: (count RegionID) where: (or (== IsArtifical 1) (> Robotness 0) (== CookieEnable 0))})) (let s (select {from: t day_of_month: day_of_month RegionID: RegionID suspicious_hits: suspicious_hits ns: (neg suspicious_hits) one: 1 asc: [day_of_month ns RegionID]})) (let s2 (update {rn: (sums one) from: s by: day_of_month})) (select {from: s2 day_of_month: day_of_month rn: rn RegionID: RegionID suspicious_hits: suspicious_hits where: (<= rn 3) asc: [day_of_month rn]}))",
+    "q053": "(do (let ce (select {from: hits by: [CounterID SearchEngineID] c: (count CounterID) where: (!= SearchEngineID 0)})) (let cc (select {from: (select {from: ce by: CounterID top_engine_hits: (max c) total_hits: (sum c) engines: (count c)}) where: (>= total_hits 50)})) (let lab (select {from: cc dominance: (if (>= (* top_engine_hits 10) (* total_hits 9)) 'monopoly_90 (>= (* top_engine_hits 4) (* total_hits 3)) 'dominant_75 (>= (* top_engine_hits 2) total_hits) 'majority_50 'fragmented) total_hits: total_hits engines: engines})) (select {from: lab by: dominance counters: (count total_hits) search_hits: (sum total_hits) avg_engines: (avg engines) desc: counters asc: dominance}))",
+    "q054": "(do (let ou (distinct (at (select {from: hits u: UserID where: (== AdvEngineID 0)}) 'u))) (select {from: hits by: AdvEngineID ad_hits: (count UserID) pure_ad_users: (count (distinct UserID)) non_bounce_rate: (/ (round (* (avg IsNotBounce) 10000)) 10000) where: (and (!= AdvEngineID 0) (not-in UserID ou)) desc: ad_hits asc: AdvEngineID}))",
+    "q055": "(do (let ut (as 'SYM \"(untagged)\")) (let t (select {from: hits UserID: UserID FromTag: FromTag UTMSource: UTMSource OpenstatServiceName: OpenstatServiceName AdvEngineID: AdvEngineID where: (== IsRefresh 0)})) (let ids (distinct (at t 'AdvEngineID))) (let labs (map (fn [x] (as 'SYM (format \"adv_engine_%\" (as 'I64 x)))) ids)) (let advl (at (dict ids labs) (at t 'AdvEngineID))) (let t1 (update {al: advl from: t})) (let t2 (update {attribution_label: (if (!= FromTag \"\") FromTag (!= UTMSource \"\") UTMSource (!= OpenstatServiceName \"\") OpenstatServiceName (!= AdvEngineID 0) al ut) from: t1})) (select {from: t2 by: attribution_label hit_count: (count UserID) users: (count (distinct UserID)) desc: hit_count asc: attribution_label take: 25}))",
+    "q056": "(do (let f (select {from: hits by: UserID first_hit: (min EventTime)})) (let s (select {from: hits by: UserID first_search: (min EventTime) where: (!= SearchPhrase \"\")})) (let j (inner-join [UserID] f s)) (let k (select {from: j path_code: (if (== first_search first_hit) 1 (== (date first_search) (date first_hit)) 2 3) gap: (- (dd first_search) (dd first_hit))})) (select {from: k by: path_code users: (count gap) avg_day_gap: (/ (round (* (avg gap) 100)) 100) asc: path_code}))",
+    "q057": "(do (let s (select {from: hits by: {ClientTimeZone: ClientTimeZone hour_offset: (% (+ (- (hh ClientEventTime) (hh EventTime)) 24) 24)} hc: (count EventTime)})) (let s1 (select {from: s ClientTimeZone: ClientTimeZone hour_offset: hour_offset hc: hc nh: (neg hc) asc: [ClientTimeZone nh hour_offset]})) (let tp (select {from: s1 by: ClientTimeZone dominant_offset: (first hour_offset) dominant_hits: (first hc) tz_hits: (sum hc)})) (select {from: tp ClientTimeZone: ClientTimeZone dominant_offset: dominant_offset dominant_hits: dominant_hits tz_hits: tz_hits off_pattern_share: (/ (- tz_hits dominant_hits) tz_hits) desc: off_pattern_share asc: ClientTimeZone take: 50}))",
+    "q058": "(do (let p (select {from: hits by: SearchPhrase c: (count SearchPhrase) where: (!= SearchPhrase \"\")})) (let av (avg (at p 'c))) (select {from: p above_avg_phrases: (count c) their_hits: (sum c) top_phrase_hits: (max c) where: (> c av)}))",
+    "q059": "(do (let g (select {from: hits by: [EventDate UserID] z: (sum (if (== IsNotBounce 0) 1 0)) o: (sum (if (== IsNotBounce 1) 1 0))})) (select {from: g by: EventDate recovered_users: (count UserID) where: (and (> z 0) (> o 0)) asc: EventDate}))",
+    "q060": "(do (let t (select {from: (select {from: hits by: RegionID total_hits: (count RegionID)}) where: (>= total_hits 10000)})) (let s (select {from: hits by: RegionID social_hits: (count RegionID) social_networks: (count (distinct SocialSourceNetworkID)) where: (!= SocialSourceNetworkID 0)})) (let j (left-join [RegionID] t s)) (select {from: j RegionID: RegionID total_hits: total_hits social_hit_count: (fill 0 social_hits) social_network_count: (fill 0 social_networks) desc: social_hit_count asc: RegionID take: 20}))",
+    "q061": "(do (let t (select {from: hits by: [EventDate IsMobile] day_hits: (count WatchID)})) (select {from: t by: {day_type: (if (in (dd EventDate) [6 7 13 14 20 21 27 28]) 'weekend 'weekday) IsMobile: IsMobile} days: (count day_hits) avg_daily_hits: (avg day_hits) max_daily_hits: (max day_hits) min_daily_hits: (min day_hits) asc: [day_type IsMobile]}))",
+    "q062": "(do (let none (as 'SYM \"(none)\")) (select {from: hits by: {cur: (if (== (trim ParamCurrency) \"\") none (trim ParamCurrency))} pv: (count UserID) users: (count (distinct UserID)) order_hits: (sum (if (!= ParamOrderID \"\") 1 0)) desc: pv asc: cur take: 20}))",
+    "q063": "(do (let combo (select {from: hits by: [OS UserAgentMinor] hits_cnt: (count OS) where: (!= UserAgentMinor \"\")})) (let ost (select {from: combo by: OS os_total: (sum hits_cnt)})) (let j (inner-join [OS] combo ost)) (select {from: j OS: OS UserAgentMinor: UserAgentMinor hits_cnt: hits_cnt where: (and (>= hits_cnt 1000) (> (* hits_cnt 10) os_total)) desc: hits_cnt asc: [OS UserAgentMinor] take: 30}))",
+    "q064": "(do (let tc (select {from: hits by: CounterID c: (count CounterID) desc: c asc: CounterID take: 1})) (let cid (first (at tc 'CounterID))) (let pm (select {from: hits by: {EventDate: EventDate minute_start: (xbar EventTime 60000000000)} hit_count: (count WatchID) where: (== CounterID cid)})) (let pm2 (update {from: pm day_avg: (avg hit_count) by: EventDate})) (select {from: pm2 EventDate: EventDate minute_start: minute_start hit_count: hit_count burst_ratio: (/ hit_count day_avg) desc: burst_ratio asc: minute_start take: 20}))",
+    "q065": "(do (let s (select {from: hits by: {hk: (+ (hh EventTime) 1)} search_cnt: (count WatchID) where: (!= SearchPhrase \"\")})) (let p (select {from: hits by: {hk: (+ (hh EventTime) 1)} paid_cnt: (count WatchID) where: (or (== HasGCLID 1) (!= OpenstatAdID \"\"))})) (let j (full-join [hk] s p)) (select {from: j hour_of_day: (- hk 1) search_hits: (fill 0 search_cnt) paid_hits: (fill 0 paid_cnt) asc: hour_of_day}))",
+    "q066": "(do (let f (select {from: hits UserID: UserID AdvEngineID: AdvEngineID flash_version: (concat (as 'STR FlashMajor) \".\" (as 'STR FlashMinor) \".\" (as 'STR FlashMinor2)) where: (and (> FlashMajor 0) (!= FlashMinor2 \"\"))})) (select {from: f by: flash_version hit_count: (count UserID) users: (count (distinct UserID)) ad_pct: (/ (round (* (avg (if (!= AdvEngineID 0) 100 0)) 1000)) 1000) desc: hit_count asc: flash_version take: 15}))",
+    "q067": "(do (let nb (select {from: hits by: ClientIP c: (count ClientIP) where: (== IsNotBounce 1)})) (let m (anti-mask [ClientIP] hits nb)) (select {from: hits by: ClientIP bounce_only_hits: (count ClientIP) users: (count (distinct UserID)) active_days: (count (distinct EventDate)) where: m desc: [bounce_only_hits users] asc: ClientIP take: 30}))",
+    "q068": "(do (let a (distinct (at (select {from: hits x: IPNetworkID where: (<= EventDate 2013.07.07)}) 'x))) (let b (distinct (at (select {from: hits x: IPNetworkID where: (>= EventDate 2013.07.25)}) 'x))) (let c (distinct (at (select {from: hits x: RegionID where: (<= EventDate 2013.07.07)}) 'x))) (let d (distinct (at (select {from: hits x: RegionID where: (>= EventDate 2013.07.25)}) 'x))) (table [entity vanished] (list [\"ip_network\" \"region\"] (concat (count (except a b)) (count (except c d))))))",
+    "q069": "(do (let f (select {from: hits by: SearchPhrase first_day: (min EventDate) where: (!= SearchPhrase \"\")})) (let dl (select {from: f by: first_day new_phrases: (count first_day) asc: first_day})) (select {from: dl first_day: first_day new_phrases: new_phrases cumulative_phrases: (sums new_phrases)}))",
+    "q070": "(do (let r (select {from: (select {from: hits by: RegionID avg_dns: (avg DNSTiming) c: (count DNSTiming) where: (> DNSTiming 0)}) where: (>= c 1000)})) (let h (select {from: hits UserID: UserID RegionID: RegionID DNSTiming: DNSTiming where: (> DNSTiming 0)})) (let j (inner-join [RegionID] h r)) (select {from: j by: UserID slow_dns_hits: (count UserID) regions: (count (distinct RegionID)) max_dns: (max DNSTiming) where: (> DNSTiming (* 5 avg_dns)) desc: [slow_dns_hits max_dns] asc: UserID take: 20}))",
+    "q071": "(do (let g (select {from: hits by: [OS FlashMinor2] users: (count (distinct UserID)) where: (!= FlashMinor2 \"\")})) (let s (select {from: g OS: OS FlashMinor2: FlashMinor2 users: users nu: (neg users) asc: [OS nu FlashMinor2]})) (let s1 (update {from: s i: (til (count OS))})) (let s2 (update {from: s1 rk: (+ 1 (- i (min i))) by: OS})) (select {from: s2 OS: OS FlashMinor2: FlashMinor2 users: users rk: rk where: (<= rk 3) asc: [OS rk] take: 100}))",
+    "q072": "(do (let u (select {from: hits by: UserID mn: (min EventDate) mx: (max EventDate)})) (let u2 (select {from: u first_day: (dd mn) span_days: (- (dd mx) (dd mn))})) (select {from: u2 by: first_day users: (count span_days) avg_span_days: (/ (round (* (avg span_days) 100)) 100) long_lived_users: (sum (if (>= span_days 7) 1 0)) asc: first_day}))",
+    "q073": "(do (let a (select {from: hits by: [UserID EventDate] c: (count UserID) where: (!= AdvEngineID 0)})) (let m (semi-mask [UserID EventDate] hits a)) (select {from: hits by: SearchEngineID searchers_with_ads: (count (distinct UserID)) search_hits: (count UserID) where: (and m (!= SearchPhrase \"\")) desc: searchers_with_ads asc: SearchEngineID take: 20}))",
+    "q074": "(do (let cl (select {from: hits by: UserID c: (count UserID) where: (and (== IsLink 1) (== EventDate 2013.07.15))})) (let t (select {from: hits UserID: UserID EventTime: EventTime WatchID: WatchID channel: (if (!= AdvEngineID 0) 'adv (!= SearchEngineID 0) 'search (!= SocialNetwork \"\") 'social (!= Referer \"\") 'referral 'direct) where: (and (<= EventDate 2013.07.15) (in UserID (at cl 'UserID)))})) (let srt (xasc t [UserID EventTime WatchID])) (let srt2 (update {from: srt fl: (differ UserID)})) (let f (select {from: srt2 channel: channel where: fl})) (select {from: f by: channel buyers_n: (count channel) desc: buyers_n asc: channel}))",
+    "q075": "(do (let g (select {from: hits by: URLCategoryID pv: (count URLCategoryID) with_query: (sum (if (nil? (str-find URL \"?\")) 0 1)) utm_tagged: (sum (if (or (like URL \"*utm*\") (!= UTMContent \"\")) 1 0)) qe: (sum (if (and (not (nil? (str-find URL \"?\"))) (== IsNotBounce 1)) 1 0))})) (select {from: g URLCategoryID: URLCategoryID pv: pv with_query: with_query utm_tagged: utm_tagged query_engage_rate: (/ qe with_query) where: (>= pv 1000) desc: pv asc: URLCategoryID take: 25}))",
+    "q076": "(do (let a (select {from: hits by: [ClientIP EventDate] c: (count ClientIP) where: (!= AdvEngineID 0)})) (let b (select {from: hits by: [ClientIP EventDate] c2: (count ClientIP) where: (== IsRefresh 1)})) (let x (inner-join [ClientIP EventDate] a b)) (select {from: x by: EventDate suspicious_ips: (count ClientIP) asc: EventDate}))",
+    "q077": "(do (let g (select {from: hits by: [CounterClass UserAgentMajor] users: (count (distinct UserID)) where: (!= AdvEngineID 0)})) (let s (select {from: g CounterClass: CounterClass UserAgentMajor: UserAgentMajor users: users nu: (neg users) asc: [CounterClass nu UserAgentMajor]})) (let s1 (update {from: s i: (til (count CounterClass))})) (let s2 (update {from: s1 rn: (+ 1 (- i (min i))) by: CounterClass})) (select {from: s2 CounterClass: CounterClass UserAgentMajor: UserAgentMajor users: users rn: rn where: (<= rn 3) asc: [CounterClass rn]}))",
+    "q078": "(do (let ge (/ (sum (as 'I64 (!= (at hits 'HTTPError) 0))) (count hits))) (let g (select {from: hits by: RegionID cnt: (count RegionID) error_hits: (sum (if (!= HTTPError 0) 1 0))})) (xcol (select {from: g RegionID: RegionID cnt: cnt error_hits: error_hits error_rate: (/ error_hits cnt) global_error_rate: ge where: (>= cnt 10000) desc: [error_rate cnt] asc: RegionID take: 20}) [RegionID hits error_hits error_rate global_error_rate]))",
+    "q079": "(do (let b4 (as 'SYM \"3h_plus\")) (let s (select {from: hits by: [UserID EventDate] mx: (max (+ (* (hh EventTime) 60) (minute EventTime))) mn: (min (+ (* (hh EventTime) 60) (minute EventTime))) hit_count: (count UserID) where: (== IsArtifical 0)})) (let s2 (select {from: s span_min: (- mx mn) hit_count: hit_count})) (select {from: s2 by: {span_bucket: (if (== span_min 0) 'single_minute (< span_min 30) 'under_30m (< span_min 180) 'under_3h b4)} user_days: (count hit_count) avg_hits: (avg hit_count) min_span: (min span_min) asc: min_span}))",
+    "q080": "(do (let g (select {from: hits by: [EventDate CounterID] engaged_users: (count (distinct UserID)) where: (== IsNotBounce 1)})) (let s (select {from: g EventDate: EventDate CounterID: CounterID engaged_users: engaged_users nu: (neg engaged_users) asc: [EventDate nu CounterID]})) (let s1 (update {from: s i: (til (count CounterID))})) (let s2 (update {from: s1 rn: (+ 1 (- i (min i))) by: EventDate})) (select {from: s2 EventDate: EventDate CounterID: CounterID engaged_users: engaged_users rn: rn where: (<= rn 2) asc: [EventDate rn]}))",
+    "q081": "(do (let tot (select {from: hits n: (count WatchID) s: (sum (if (!= SearchPhrase \"\") 1 0))})) (let ov (/ (first (at tot 's)) (first (at tot 'n)))) (let g (select {from: hits by: RefererRegionID hit_cnt: (count WatchID) search_hits: (sum (if (!= SearchPhrase \"\") 1 0))})) (select {from: g RefererRegionID: RefererRegionID hit_cnt: hit_cnt search_hits: search_hits search_share: (/ search_hits hit_cnt) where: (and (>= hit_cnt 500) (> (/ search_hits hit_cnt) ov)) desc: search_share asc: RefererRegionID take: 25}))",
+    "q082": "(do (let a (distinct (at (select {from: hits p: SearchPhrase where: (and (!= SearchPhrase \"\") (< EventDate 2013.07.15))}) 'p))) (let b (distinct (at (select {from: hits p: SearchPhrase where: (and (!= SearchPhrase \"\") (>= EventDate 2013.07.15))}) 'p))) (table [persistent_phrases] (list (enlist (count (sect a b))))))",
+    "q083": "(do (let s (xasc (select {from: hits UserID: UserID sec: (+ (+ (* (hh EventTime) 3600) (* (minute EventTime) 60)) (ss EventTime)) where: (and (== EventDate 2013.07.15) (== IsRefresh 0))}) [UserID sec])) (let g (select {from: s UserID: UserID d: (- (lead sec) sec) nu: (lead UserID)})) (select {from: g by: {gap_bucket: (if (< d 10) 1 (< d 60) 2 (< d 600) 3 4)} transitions: (count UserID) users: (count (distinct UserID)) where: (== nu UserID) asc: gap_bucket}))",
+    "q084": "(do (let fv (select {from: hits by: [FlashMajor FlashMinor] c: (count WatchID) where: (> FlashMajor 0)})) (let fm (select {from: fv by: FlashMajor total: (sum c) minors: (count c)})) (let j (inner-join [FlashMajor] fv fm)) (xcols (select {from: j FlashMajor: FlashMajor FlashMinor: FlashMinor c: c share_of_major: (/ c total) minors: minors nc: (neg c) where: (>= minors 2) asc: [FlashMajor nc FlashMinor] take: 50}) [FlashMajor FlashMinor c share_of_major minors]))",
+    "q085": "(do (let g (select {from: hits by: [IsMobile URLCategoryID] engaged_users: (count (distinct UserID)) where: (== IsNotBounce 1)})) (let s (select {from: g IsMobile: IsMobile URLCategoryID: URLCategoryID engaged_users: engaged_users ne: (neg engaged_users) asc: [IsMobile ne URLCategoryID]})) (let k (at s 'IsMobile)) (let i (til (count k))) (let r (+ 1 (- i (maxs (if (differ k) i 0))))) (select {from: (update {rn: r from: s}) IsMobile: IsMobile URLCategoryID: URLCategoryID engaged_users: engaged_users rn: rn where: (<= rn 3)}))",
+    "q086": "(do (let tot (select {from: hits n: (count WatchID) s: (sum (if (!= AdvEngineID 0) 1 0))})) (let ov (* 3 (/ (first (at tot 's)) (first (at tot 'n))))) (let g (select {from: hits by: CounterID total_hits: (count WatchID) ad_hits: (sum (if (!= AdvEngineID 0) 1 0))})) (select {from: g CounterID: CounterID total_hits: total_hits ad_hits: ad_hits ad_share: (/ ad_hits total_hits) where: (and (>= total_hits 1000) (> (/ ad_hits total_hits) ov)) desc: ad_share asc: CounterID take: 20}))",
+    "q087": "(do (let d (select {from: hits by: {dn: (as 'I64 (dd EventDate))} users: (count (distinct UserID)) where: (!= SearchPhrase \"\")})) (let p (select {from: d dn: (+ dn 1) prev_searchers: users})) (let j (inner-join [dn] d p)) (select {from: j day_of_month: dn searchers: users prev_searchers: prev_searchers delta: (- users prev_searchers) asc: day_of_month}))",
+    "q088": "(do (let g (select {from: hits by: {IsMobile: IsMobile channel: (if (!= OpenstatServiceName \"\") \"openstat\" (or (!= UTMContent \"\") (!= UTMSource \"\")) \"utm\" (!= SocialSourcePage \"\") \"social\" (!= SearchPhrase \"\") \"search\" (!= AdvEngineID 0) \"adv\" \"other\")} pv: (count WatchID) engaged: (sum IsNotBounce)})) (let s (select {from: g IsMobile: IsMobile channel: channel pv: pv engaged: engaged np: (neg pv) asc: [IsMobile np channel]})) (let k (at s 'IsMobile)) (let i (til (count k))) (let r (+ 1 (- i (maxs (if (differ k) i 0))))) (select {from: (update {channel_rank: r from: s}) IsMobile: IsMobile channel: channel pv: pv engaged: engaged channel_rank: channel_rank}))",
+    "q089": "(do (let lo (substr \"Ā\" 2 1)) (let hi (substr \"¿\" 2 1)) (let ulen (fn [t] (do (let s (as 'STR t)) (let n (strlen s)) (- n (sum (map (fn [p] (if (and (>= (substr s p 1) lo) (<= (substr s p 1) hi)) 1 0)) (+ 1 (til n)))))))) (let g (select {from: hits by: Title urls: (count (distinct URL)) hits_cnt: (count URL) where: (and (!= Title \"\") (== IsRefresh 0))})) (let f (select {from: g Title: Title urls: urls hits_cnt: hits_cnt nu: (neg urls) nh: (neg hits_cnt) where: (>= urls 5) asc: [nu nh Title] take: 15})) (table [Title urls hits_cnt title_len] (list (at f 'Title) (at f 'urls) (at f 'hits_cnt) (map ulen (at f 'Title)))))",
+    "q090": "(do (let a (distinct (at (select {from: hits m: MobilePhoneModel where: (and (!= MobilePhoneModel \"\") (< EventDate 2013.07.16))}) 'm))) (let b (distinct (at (select {from: hits m: MobilePhoneModel where: (and (!= MobilePhoneModel \"\") (>= EventDate 2013.07.16))}) 'm))) (table [side models] (list [\"early_only\" \"late_only\"] (enlist (count (except a b)) (count (except b a))))))",
+    "q091": "(do (let g (select {from: hits by: [TraficSourceID ClientIP] users: (count (distinct UserID)) ip_hits: (count UserID)})) (let s (select {from: g TraficSourceID: TraficSourceID ClientIP: ClientIP users: users ip_hits: ip_hits nu: (neg users) nh: (neg ip_hits) asc: [TraficSourceID nu nh ClientIP]})) (let k (at s 'TraficSourceID)) (let i (til (count k))) (let r (+ 1 (- i (maxs (if (differ k) i 0))))) (select {from: (update {rn: r from: s}) TraficSourceID: TraficSourceID ClientIP: ClientIP users: users ip_hits: ip_hits rn: rn where: (<= rn 3)}))",
+    "q092": "(do (let ud (select {from: hits by: [UserID EventDate] day_hits: (count UserID) day_searches: (sum (if (!= SearchPhrase \"\") 1 0)) where: (== IsArtifical 0)})) (let ut (select {from: ud by: UserID active_days: (count EventDate) hits_total: (sum day_hits) search_days: (sum (if (> day_searches 0) 1 0))})) (let sg (select {from: ut by: active_days users: (count UserID) seg_hits: (sum hits_total) seg_search_days: (sum search_days) asc: active_days})) (let ual (reverse (sums (reverse (at sg 'users))))) (select {from: sg active_days: active_days users: users seg_hits: seg_hits hits_per_user_day: (/ seg_hits (* users active_days)) search_day_share: (/ seg_search_days (* users active_days)) users_at_least: ual}))",
+    "q093": "(do (let g (select {from: hits by: [SearchEngineID SearchPhrase] u: (count (distinct UserID)) where: (and (!= SearchPhrase \"\") (!= SearchEngineID 0))})) (let s (select {from: g SearchEngineID: SearchEngineID SearchPhrase: SearchPhrase u: u nu: (neg u) asc: [SearchEngineID nu SearchPhrase]})) (let k (at s 'SearchEngineID)) (let i (til (count k))) (let r (+ 1 (- i (maxs (if (differ k) i 0))))) (select {from: (update {rn: r from: s}) SearchEngineID: SearchEngineID SearchPhrase: SearchPhrase u: u rn: rn where: (<= rn 3) take: 100}))",
+    "q094": "(do (let g (select {from: hits by: [FlashMajor FlashMinor FlashMinor2] users: (count (distinct UserID)) c: (count UserID) where: (and (> FlashMajor 0) (!= FlashMinor2 \"\"))})) (let f (select {from: g flash_version: (format \"%.%.%\" FlashMajor FlashMinor (as 'STR FlashMinor2)) users: users c: c nu: (neg users) FlashMajor: FlashMajor FlashMinor: FlashMinor where: (>= users 5) asc: [nu flash_version FlashMajor FlashMinor] take: 25})) (xcols f [flash_version users c]))",
+    "q095": "(do (let t (update {aw: (avg ResolutionWidth) from: (select {from: hits CounterID: CounterID ResolutionWidth: ResolutionWidth}) by: CounterID})) (select {from: t by: CounterID wide_hits: (count CounterID) where: (> ResolutionWidth aw) desc: wide_hits asc: CounterID take: 15}))",
+    "q096": "(do (let h (desc (at (select {from: hits by: URLRegionID c: (count URLRegionID)}) 'c))) (let cum (sums h)) (let tot (sum h)) (let p (- cum h)) (table [regions_total regions_for_half regions_for_90pct top_region_hits] (list (enlist (count h)) (enlist (sum (if (< (* 2 p) tot) 1 0))) (enlist (sum (if (< (* 10 p) (* 9 tot)) 1 0))) (enlist (max h)))))",
+    "q097": "(do (let n (select {from: hits by: UserID anon_hits: (count UserID) where: (== FUniqID 0)})) (let w (select {from: hits by: UserID uniq_ids: (count (distinct FUniqID)) id_hits: (count UserID) where: (!= FUniqID 0)})) (let j (inner-join [UserID] n w)) (select {from: j by: {max_uniq_ids: (if (== uniq_ids 1) 1 (<= uniq_ids 3) 3 (<= uniq_ids 10) 10 999)} user_count: (count UserID) anon_hits_total: (sum anon_hits) id_hits_total: (sum id_hits) asc: max_uniq_ids}))",
+    "q098": "(do (let g (select {from: hits by: [SearchEngineID RefererRegionID] users: (count (distinct UserID)) where: (!= SearchEngineID 0)})) (let s (select {from: g SearchEngineID: SearchEngineID RefererRegionID: RefererRegionID users: users nu: (neg users) asc: [SearchEngineID nu RefererRegionID]})) (let k (at s 'SearchEngineID)) (let i (til (count k))) (let r (+ 1 (- i (maxs (if (differ k) i 0))))) (select {from: (update {rn: r from: s}) SearchEngineID: SearchEngineID RefererRegionID: RefererRegionID users: users rn: rn where: (<= rn 2) take: 100}))",
+    "q099": "(do (let rnd (fn [x] (/ (+ (floor (* x 100)) (if (> (- (* x 100) (floor (* x 100))) 0.5) 1 (< (- (* x 100) (floor (* x 100))) 0.5) 0 (abs (% (floor (* x 100)) 2)))) 100))) (let mk (fn [nm t] (table [metric from_ad samples nonzero_samples avg_ms max_ms] (list (take nm (count t)) (at t 'from_ad) (at t 'samples) (at t 'nonzero_samples) (rnd (at t 'a)) (at t 'max_ms))))) (let c (select {from: hits by: {from_ad: (if (!= AdvEngineID 0) 1 0)} samples: (count AdvEngineID) nonzero_samples: (sum (if (> ConnectTiming 0) 1 0)) a: (avg ConnectTiming) max_ms: (max ConnectTiming) asc: from_ad})) (let d (select {from: hits by: {from_ad: (if (!= AdvEngineID 0) 1 0)} samples: (count AdvEngineID) nonzero_samples: (sum (if (> DNSTiming 0) 1 0)) a: (avg DNSTiming) max_ms: (max DNSTiming) asc: from_ad})) (let f (select {from: hits by: {from_ad: (if (!= AdvEngineID 0) 1 0)} samples: (count AdvEngineID) nonzero_samples: (sum (if (> FetchTiming 0) 1 0)) a: (avg FetchTiming) max_ms: (max FetchTiming) asc: from_ad})) (let r (select {from: hits by: {from_ad: (if (!= AdvEngineID 0) 1 0)} samples: (count AdvEngineID) nonzero_samples: (sum (if (> ResponseStartTiming 0) 1 0)) a: (avg ResponseStartTiming) max_ms: (max ResponseStartTiming) asc: from_ad})) (union-all (union-all (union-all (mk [\"connect\"] c) (mk [\"dns\"] d)) (mk [\"fetch\"] f)) (mk [\"response_start\"] r)))",
+    "q100": "(do (let bad (distinct (at (select {from: hits c: ClientIP where: (== IsArtifical 1)}) 'c))) (let g (select {from: hits by: ClientIP users: (count (distinct UserID)) hits_cnt: (count UserID) refreshes: (sum IsRefresh) where: (not-in ClientIP bad)})) (xcols (select {from: g ClientIP: ClientIP users: users hits_cnt: hits_cnt refreshes: refreshes nu: (neg users) nh: (neg hits_cnt) where: (>= users 3) asc: [nu nh ClientIP] take: 20}) [ClientIP users hits_cnt refreshes]))"
+   },
+   "load_time": 309.186,
+   "data_size": 201688867026,
+   "data_size_after": 201688867026,
+   "total_time": 23530.663,
+   "penalized_time": 56380.663,
+   "geomean": 38.9606,
+   "counts": {
+    "ok": 81,
+    "wrong": 1,
+    "timeout": 132,
+    "error": 86
+   },
+   "revalidated": true,
+   "error_rate": 0.73,
+   "restarts": 0,
+   "reference": {
+    "q001": {
+     "status": "ok",
+     "time": 6.494
+    },
+    "q002": {
+     "status": "ok",
+     "time": 4.228
+    },
+    "q003": {
+     "status": "ok",
+     "time": 2.674
+    },
+    "q004": {
+     "status": "ok",
+     "time": 3.79
+    },
+    "q005": {
+     "status": "ok",
+     "time": 16.976
+    },
+    "q006": {
+     "status": "ok",
+     "time": 2.191
+    },
+    "q007": {
+     "status": "ok",
+     "time": 13.09
+    },
+    "q008": {
+     "status": "ok",
+     "time": 1.098
+    },
+    "q009": {
+     "status": "ok",
+     "time": 3.072
+    },
+    "q010": {
+     "status": "ok",
+     "time": 13.826
+    },
+    "q011": {
+     "status": "ok",
+     "time": 3.188
+    },
+    "q012": {
+     "status": "ok",
+     "time": 4.445
+    },
+    "q013": {
+     "status": "ok",
+     "time": 3.541
+    },
+    "q014": {
+     "status": "ok",
+     "time": 7.554
+    },
+    "q015": {
+     "status": "ok",
+     "time": 12.718
+    },
+    "q016": {
+     "status": "ok",
+     "time": 2.795
+    },
+    "q017": {
+     "status": "ok",
+     "time": 1.529
+    },
+    "q018": {
+     "status": "ok",
+     "time": 4.994
+    },
+    "q019": {
+     "status": "ok",
+     "time": 1.796
+    },
+    "q020": {
+     "status": "ok",
+     "time": 5.594
+    },
+    "q021": {
+     "status": "ok",
+     "time": 1.249
+    },
+    "q022": {
+     "status": "ok",
+     "time": 1.306
+    },
+    "q023": {
+     "status": "ok",
+     "time": 7.187
+    },
+    "q024": {
+     "status": "ok",
+     "time": 3.051
+    },
+    "q025": {
+     "status": "ok",
+     "time": 2.055
+    },
+    "q026": {
+     "status": "ok",
+     "time": 1.038
+    },
+    "q027": {
+     "status": "ok",
+     "time": 3.442
+    },
+    "q028": {
+     "status": "ok",
+     "time": 3.494
+    },
+    "q029": {
+     "status": "ok",
+     "time": 1.783
+    },
+    "q030": {
+     "status": "ok",
+     "time": 4.689
+    },
+    "q031": {
+     "status": "ok",
+     "time": 1.513
+    },
+    "q032": {
+     "status": "ok",
+     "time": 1.815
+    },
+    "q033": {
+     "status": "ok",
+     "time": 9.242
+    },
+    "q034": {
+     "status": "ok",
+     "time": 3.598
+    },
+    "q035": {
+     "status": "ok",
+     "time": 3.87
+    },
+    "q036": {
+     "status": "ok",
+     "time": 1.383
+    },
+    "q037": {
+     "status": "ok",
+     "time": 11.968
+    },
+    "q038": {
+     "status": "ok",
+     "time": 1.667
+    },
+    "q039": {
+     "status": "ok",
+     "time": 4.135
+    },
+    "q040": {
+     "status": "ok",
+     "time": 1.118
+    },
+    "q041": {
+     "status": "ok",
+     "time": 2.895
+    },
+    "q042": {
+     "status": "ok",
+     "time": 1.179
+    },
+    "q043": {
+     "status": "ok",
+     "time": 1.362
+    },
+    "q044": {
+     "status": "ok",
+     "time": 2.301
+    },
+    "q045": {
+     "status": "ok",
+     "time": 1.108
+    },
+    "q046": {
+     "status": "ok",
+     "time": 0.978
+    },
+    "q047": {
+     "status": "ok",
+     "time": 1.09
+    },
+    "q048": {
+     "status": "ok",
+     "time": 7.841
+    },
+    "q049": {
+     "status": "ok",
+     "time": 2.157
+    },
+    "q050": {
+     "status": "ok",
+     "time": 1.748
+    },
+    "q051": {
+     "status": "ok",
+     "time": 1.528
+    },
+    "q052": {
+     "status": "ok",
+     "time": 1.262
+    },
+    "q053": {
+     "status": "ok",
+     "time": 0.853
+    },
+    "q054": {
+     "status": "ok",
+     "time": 2.233
+    },
+    "q055": {
+     "status": "ok",
+     "time": 4.419
+    },
+    "q056": {
+     "status": "ok",
+     "time": 24.484
+    },
+    "q057": {
+     "status": "ok",
+     "time": 1.801
+    },
+    "q058": {
+     "status": "ok",
+     "time": 4.079
+    },
+    "q059": {
+     "status": "ok",
+     "time": 4.012
+    },
+    "q060": {
+     "status": "ok",
+     "time": 1.163
+    },
+    "q061": {
+     "status": "ok",
+     "time": 0.701
+    },
+    "q062": {
+     "status": "ok",
+     "time": 3.986
+    },
+    "q063": {
+     "status": "ok",
+     "time": 2.038
+    },
+    "q064": {
+     "status": "ok",
+     "time": 0.705
+    },
+    "q065": {
+     "status": "ok",
+     "time": 1.73
+    },
+    "q066": {
+     "status": "ok",
+     "time": 3.724
+    },
+    "q067": {
+     "status": "ok",
+     "time": 5.222
+    },
+    "q068": {
+     "status": "ok",
+     "time": 1.715
+    },
+    "q069": {
+     "status": "ok",
+     "time": 3.584
+    },
+    "q070": {
+     "status": "ok",
+     "time": 1.723
+    },
+    "q071": {
+     "status": "ok",
+     "time": 3.725
+    },
+    "q072": {
+     "status": "ok",
+     "time": 4.526
+    },
+    "q073": {
+     "status": "ok",
+     "time": 1.899
+    },
+    "q074": {
+     "status": "ok",
+     "time": 3.909
+    },
+    "q075": {
+     "status": "ok",
+     "time": 8.722
+    },
+    "q076": {
+     "status": "ok",
+     "time": 4.597
+    },
+    "q077": {
+     "status": "ok",
+     "time": 0.911
+    },
+    "q078": {
+     "status": "ok",
+     "time": 1.246
+    },
+    "q079": {
+     "status": "ok",
+     "time": 7.125
+    },
+    "q080": {
+     "status": "ok",
+     "time": 1.486
+    },
+    "q081": {
+     "status": "ok",
+     "time": 1.253
+    },
+    "q082": {
+     "status": "ok",
+     "time": 13.768
+    },
+    "q083": {
+     "status": "ok",
+     "time": 2.802
+    },
+    "q084": {
+     "status": "ok",
+     "time": 1.149
+    },
+    "q085": {
+     "status": "ok",
+     "time": 1.539
+    },
+    "q086": {
+     "status": "ok",
+     "time": 1.041
+    },
+    "q087": {
+     "status": "ok",
+     "time": 3.922
+    },
+    "q088": {
+     "status": "ok",
+     "time": 1.87
+    },
+    "q089": {
+     "status": "ok",
+     "time": 17.717
+    },
+    "q090": {
+     "status": "ok",
+     "time": 2.047
+    },
+    "q091": {
+     "status": "ok",
+     "time": 44.948
+    },
+    "q092": {
+     "status": "ok",
+     "time": 6.612
+    },
+    "q093": {
+     "status": "ok",
+     "time": 35.495
+    },
+    "q094": {
+     "status": "ok",
+     "time": 3.135
+    },
+    "q095": {
+     "status": "ok",
+     "time": 0.71
+    },
+    "q096": {
+     "status": "ok",
+     "time": 0.354
+    },
+    "q097": {
+     "status": "ok",
+     "time": 6.768
+    },
+    "q098": {
+     "status": "ok",
+     "time": 1.888
+    },
+    "q099": {
+     "status": "ok",
+     "time": 2.593
+    },
+    "q100": {
+     "status": "ok",
+     "time": 7.664
+    }
+   },
+   "runs": [
+    {
+     "id": "q084",
+     "repeat": 3,
+     "status": "ok",
+     "start": 0.001,
+     "time": 1.103,
+     "reported_time": 0.497824
+    },
+    {
+     "id": "q077",
+     "repeat": 2,
+     "status": "ok",
+     "start": 0.001,
+     "time": 15.744,
+     "reported_time": 1.95792
+    },
+    {
+     "id": "q092",
+     "repeat": 2,
+     "status": "ok",
+     "start": 0.001,
+     "time": 21.98,
+     "reported_time": 12.6852
+    },
+    {
+     "id": "q090",
+     "repeat": 3,
+     "status": "ok",
+     "start": 0.002,
+     "time": 3.059,
+     "reported_time": 0.568874
+    },
+    {
+     "id": "q043",
+     "repeat": 2,
+     "status": "ok",
+     "start": 1.104,
+     "time": 21.227,
+     "reported_time": 6.23697
+    },
+    {
+     "id": "q096",
+     "repeat": 3,
+     "status": "ok",
+     "start": 3.061,
+     "time": 35.74,
+     "reported_time": 0.346823
+    },
+    {
+     "id": "q071",
+     "repeat": 3,
+     "status": "ok",
+     "start": 15.745,
+     "time": 23.051,
+     "reported_time": 1.28546
+    },
+    {
+     "id": "q057",
+     "repeat": 3,
+     "status": "ok",
+     "start": 21.981,
+     "time": 109.252,
+     "reported_time": 13.9124
+    },
+    {
+     "id": "q014",
+     "repeat": 1,
+     "status": "ok",
+     "start": 22.331,
+     "time": 111.055,
+     "reported_time": 92.4297
+    },
+    {
+     "id": "q078",
+     "repeat": 3,
+     "status": "ok",
+     "start": 38.796,
+     "time": 94.885,
+     "reported_time": 2.14969
+    },
+    {
+     "id": "q058",
+     "repeat": 2,
+     "status": "ok",
+     "start": 38.802,
+     "time": 108.903,
+     "reported_time": 0.302689
+    },
+    {
+     "id": "q026",
+     "repeat": 1,
+     "status": "ok",
+     "start": 131.234,
+     "time": 17.105,
+     "reported_time": 10.9986
+    },
+    {
+     "id": "q020",
+     "repeat": 3,
+     "status": "ok",
+     "start": 133.386,
+     "time": 14.32,
+     "reported_time": 3.00431
+    },
+    {
+     "id": "q087",
+     "repeat": 3,
+     "status": "ok",
+     "start": 133.681,
+     "time": 39.534,
+     "reported_time": 0.513075
+    },
+    {
+     "id": "q083",
+     "repeat": 2,
+     "status": "ok",
+     "start": 147.705,
+     "time": 26.775,
+     "reported_time": 23.7044
+    },
+    {
+     "id": "q029",
+     "repeat": 1,
+     "status": "ok",
+     "start": 147.706,
+     "time": 25.517,
+     "reported_time": 1.16755
+    },
+    {
+     "id": "q080",
+     "repeat": 1,
+     "status": "ok",
+     "start": 148.338,
+     "time": 40.572,
+     "reported_time": 0.647841
+    },
+    {
+     "id": "q039",
+     "repeat": 2,
+     "status": "ok",
+     "start": 173.215,
+     "time": 15.699,
+     "reported_time": 4.48504
+    },
+    {
+     "id": "q089",
+     "repeat": 1,
+     "status": "ok",
+     "start": 173.223,
+     "time": 28.476,
+     "reported_time": 8.55272
+    },
+    {
+     "id": "q005",
+     "repeat": 1,
+     "status": "ok",
+     "start": 174.48,
+     "time": 27.761,
+     "reported_time": 12.7863
+    },
+    {
+     "id": "q025",
+     "repeat": 3,
+     "status": "wrong",
+     "start": 188.911,
+     "time": 14.411,
+     "reported_time": 0.516364,
+     "detail": "no match for the row [\"27\", \"40\", \"3.22\", \"1.42\", \"0\"]"
+    },
+    {
+     "id": "q021",
+     "repeat": 3,
+     "status": "ok",
+     "start": 188.914,
+     "time": 30.465,
+     "reported_time": 1.07988
+    },
+    {
+     "id": "q044",
+     "repeat": 2,
+     "status": "ok",
+     "start": 201.699,
+     "time": 19.382,
+     "reported_time": 16.0478
+    },
+    {
+     "id": "q081",
+     "repeat": 3,
+     "status": "ok",
+     "start": 202.242,
+     "time": 32.743,
+     "reported_time": 1.68221
+    },
+    {
+     "id": "q067",
+     "repeat": 1,
+     "status": "ok",
+     "start": 203.323,
+     "time": 31.662,
+     "reported_time": 7.23042
+    },
+    {
+     "id": "q075",
+     "repeat": 2,
+     "status": "ok",
+     "start": 219.379,
+     "time": 19.376,
+     "reported_time": 6.56497
+    },
+    {
+     "id": "q100",
+     "repeat": 3,
+     "status": "ok",
+     "start": 221.081,
+     "time": 33.061,
+     "reported_time": 3.61085
+    },
+    {
+     "id": "q044",
+     "repeat": 3,
+     "status": "ok",
+     "start": 234.985,
+     "time": 19.16,
+     "reported_time": 14.4248
+    },
+    {
+     "id": "q051",
+     "repeat": 2,
+     "status": "ok",
+     "start": 234.985,
+     "time": 20.001,
+     "reported_time": 0.942459
+    },
+    {
+     "id": "q016",
+     "repeat": 3,
+     "status": "ok",
+     "start": 238.755,
+     "time": 17.19,
+     "reported_time": 0.840229
+    },
+    {
+     "id": "q080",
+     "repeat": 2,
+     "status": "ok",
+     "start": 254.142,
+     "time": 1.803,
+     "reported_time": 0.5541
+    },
+    {
+     "id": "q086",
+     "repeat": 3,
+     "status": "ok",
+     "start": 254.146,
+     "time": 2.631,
+     "reported_time": 0.394601
+    },
+    {
+     "id": "q073",
+     "repeat": 1,
+     "status": "ok",
+     "start": 254.986,
+     "time": 7.287,
+     "reported_time": 0.829584
+    },
+    {
+     "id": "q017",
+     "repeat": 1,
+     "status": "ok",
+     "start": 255.945,
+     "time": 8.837,
+     "reported_time": 5.49062
+    },
+    {
+     "id": "q078",
+     "repeat": 2,
+     "status": "ok",
+     "start": 255.946,
+     "time": 11.068,
+     "reported_time": 1.02893
+    },
+    {
+     "id": "q081",
+     "repeat": 2,
+     "status": "ok",
+     "start": 256.777,
+     "time": 10.237,
+     "reported_time": 1.34906
+    },
+    {
+     "id": "q036",
+     "repeat": 1,
+     "status": "ok",
+     "start": 262.273,
+     "time": 24.197,
+     "reported_time": 0.87961
+    },
+    {
+     "id": "q079",
+     "repeat": 2,
+     "status": "ok",
+     "start": 264.782,
+     "time": 22.947,
+     "reported_time": 19.4563
+    },
+    {
+     "id": "q012",
+     "repeat": 3,
+     "status": "ok",
+     "start": 267.015,
+     "time": 22.661,
+     "reported_time": 1.24959
+    },
+    {
+     "id": "q071",
+     "repeat": 1,
+     "status": "ok",
+     "start": 267.015,
+     "time": 45.974,
+     "reported_time": 1.05904
+    },
+    {
+     "id": "q001",
+     "repeat": 3,
+     "status": "ok",
+     "start": 286.47,
+     "time": 26.52,
+     "reported_time": 20.9694
+    },
+    {
+     "id": "q020",
+     "repeat": 2,
+     "status": "ok",
+     "start": 287.729,
+     "time": 26.11,
+     "reported_time": 2.32474
+    },
+    {
+     "id": "q069",
+     "repeat": 1,
+     "status": "ok",
+     "start": 289.676,
+     "time": 24.494,
+     "reported_time": 0.847682
+    },
+    {
+     "id": "q040",
+     "repeat": 2,
+     "status": "ok",
+     "start": 312.989,
+     "time": 5.805,
+     "reported_time": 3.58579
+    },
+    {
+     "id": "q065",
+     "repeat": 2,
+     "status": "ok",
+     "start": 312.991,
+     "time": 4.76,
+     "reported_time": 0.336927
+    },
+    {
+     "id": "q077",
+     "repeat": 3,
+     "status": "ok",
+     "start": 313.839,
+     "time": 5.695,
+     "reported_time": 0.261415
+    },
+    {
+     "id": "q050",
+     "repeat": 2,
+     "status": "ok",
+     "start": 314.171,
+     "time": 5.5,
+     "reported_time": 0.728825
+    },
+    {
+     "id": "q064",
+     "repeat": 3,
+     "status": "ok",
+     "start": 317.751,
+     "time": 16.935,
+     "reported_time": 0.141801
+    },
+    {
+     "id": "q048",
+     "repeat": 1,
+     "status": "ok",
+     "start": 318.794,
+     "time": 16.174,
+     "reported_time": 15.0105
+    },
+    {
+     "id": "q069",
+     "repeat": 2,
+     "status": "ok",
+     "start": 319.535,
+     "time": 16.663,
+     "reported_time": 0.285371
+    },
+    {
+     "id": "q038",
+     "repeat": 2,
+     "status": "ok",
+     "start": 319.67,
+     "time": 42.966,
+     "reported_time": 1.21873
+    },
+    {
+     "id": "q044",
+     "repeat": 1,
+     "status": "ok",
+     "start": 334.686,
+     "time": 27.95,
+     "reported_time": 20.024
+    },
+    {
+     "id": "q048",
+     "repeat": 3,
+     "status": "ok",
+     "start": 334.968,
+     "time": 34.006,
+     "reported_time": 6.42068
+    },
+    {
+     "id": "q067",
+     "repeat": 2,
+     "status": "ok",
+     "start": 336.198,
+     "time": 38.514,
+     "reported_time": 6.28281
+    },
+    {
+     "id": "q098",
+     "repeat": 2,
+     "status": "ok",
+     "start": 362.637,
+     "time": 12.072,
+     "reported_time": 1.00126
+    },
+    {
+     "id": "q059",
+     "repeat": 2,
+     "status": "ok",
+     "start": 362.637,
+     "time": 15.173,
+     "reported_time": 3.60648
+    },
+    {
+     "id": "q089",
+     "repeat": 2,
+     "status": "ok",
+     "start": 368.975,
+     "time": 9.949,
+     "reported_time": 2.99455
+    },
+    {
+     "id": "q031",
+     "repeat": 3,
+     "status": "ok",
+     "start": 374.71,
+     "time": 4.215,
+     "reported_time": 0.53765
+    },
+    {
+     "id": "q050",
+     "repeat": 3,
+     "status": "ok",
+     "start": 374.712,
+     "time": 27.805,
+     "reported_time": 0.566871
+    },
+    {
+     "id": "q010",
+     "repeat": 2,
+     "status": "ok",
+     "start": 377.81,
+     "time": 27.441,
+     "reported_time": 23.5658
+    },
+    {
+     "id": "q073",
+     "repeat": 2,
+     "status": "ok",
+     "start": 378.924,
+     "time": 77.97,
+     "reported_time": 0.642229
+    },
+    {
+     "id": "q019",
+     "repeat": 1,
+     "status": "ok",
+     "start": 378.925,
+     "time": 26.329,
+     "reported_time": 2.0667
+    },
+    {
+     "id": "q091",
+     "repeat": 1,
+     "status": "ok",
+     "start": 402.518,
+     "time": 105.123,
+     "reported_time": 50.4618
+    },
+    {
+     "id": "q049",
+     "repeat": 3,
+     "status": "ok",
+     "start": 405.251,
+     "time": 122.761,
+     "reported_time": 50.6906
+    },
+    {
+     "id": "q010",
+     "repeat": 3,
+     "status": "ok",
+     "start": 405.254,
+     "time": 130.527,
+     "reported_time": 20.2922
+    },
+    {
+     "id": "q062",
+     "repeat": 1,
+     "status": "ok",
+     "start": 456.894,
+     "time": 136.739,
+     "reported_time": 9.46929
+    },
+    {
+     "id": "q089",
+     "repeat": 3,
+     "status": "ok",
+     "start": 507.641,
+     "time": 38.445,
+     "reported_time": 7.54746
+    },
+    {
+     "id": "q013",
+     "repeat": 2,
+     "status": "ok",
+     "start": 528.012,
+     "time": 67.262,
+     "reported_time": 47.4679
+    },
+    {
+     "id": "q009",
+     "repeat": 3,
+     "status": "ok",
+     "start": 535.781,
+     "time": 61.3,
+     "reported_time": 1.03813
+    },
+    {
+     "id": "q098",
+     "repeat": 1,
+     "status": "ok",
+     "start": 546.087,
+     "time": 52.624,
+     "reported_time": 1.16281
+    },
+    {
+     "id": "q002",
+     "repeat": 1,
+     "status": "ok",
+     "start": 593.633,
+     "time": 97.229,
+     "reported_time": 0.99867
+    },
+    {
+     "id": "q014",
+     "repeat": 2,
+     "status": "ok",
+     "start": 595.275,
+     "time": 95.588,
+     "reported_time": 90.6868
+    },
+    {
+     "id": "q081",
+     "repeat": 1,
+     "status": "ok",
+     "start": 597.081,
+     "time": 94.36,
+     "reported_time": 1.30085
+    },
+    {
+     "id": "q017",
+     "repeat": 2,
+     "status": "ok",
+     "start": 598.711,
+     "time": 138.102,
+     "reported_time": 0.503339
+    },
+    {
+     "id": "q095",
+     "repeat": 2,
+     "status": "ok",
+     "start": 690.863,
+     "time": 45.951,
+     "reported_time": 20.0759
+    },
+    {
+     "id": "q083",
+     "repeat": 3,
+     "status": "ok",
+     "start": 690.863,
+     "time": 47.623,
+     "reported_time": 23.8564
+    },
+    {
+     "id": "q099",
+     "repeat": 3,
+     "status": "ok",
+     "start": 691.442,
+     "time": 53.418,
+     "reported_time": 1.67478
+    },
+    {
+     "id": "q067",
+     "repeat": 3,
+     "status": "ok",
+     "start": 736.814,
+     "time": 13.372,
+     "reported_time": 4.98023
+    },
+    {
+     "id": "q026",
+     "repeat": 2,
+     "status": "ok",
+     "start": 736.815,
+     "time": 8.044,
+     "reported_time": 0.394832
+    },
+    {
+     "id": "q075",
+     "repeat": 1,
+     "status": "ok",
+     "start": 738.486,
+     "time": 15.987,
+     "reported_time": 5.32735
+    },
+    {
+     "id": "q068",
+     "repeat": 3,
+     "status": "ok",
+     "start": 744.859,
+     "time": 9.608,
+     "reported_time": 3.45898
+    },
+    {
+     "id": "q085",
+     "repeat": 1,
+     "status": "ok",
+     "start": 744.86,
+     "time": 10.074,
+     "reported_time": 0.43855
+    },
+    {
+     "id": "q045",
+     "repeat": 1,
+     "status": "timeout",
+     "start": 750.187,
+     "time": 600.122,
+     "reported_time": null
+    },
+    {
+     "id": "q006",
+     "repeat": 1,
+     "status": "timeout",
+     "start": 754.468,
+     "time": 600.103,
+     "reported_time": null
+    },
+    {
+     "id": "q055",
+     "repeat": 1,
+     "status": "timeout",
+     "start": 754.474,
+     "time": 600.102,
+     "reported_time": null
+    },
+    {
+     "id": "q033",
+     "repeat": 2,
+     "status": "timeout",
+     "start": 754.934,
+     "time": 600.102,
+     "reported_time": null
+    },
+    {
+     "id": "q056",
+     "repeat": 1,
+     "status": "timeout",
+     "start": 1350.313,
+     "time": 600.102,
+     "reported_time": null
+    },
+    {
+     "id": "q021",
+     "repeat": 1,
+     "status": "timeout",
+     "start": 1354.575,
+     "time": 600.104,
+     "reported_time": null
+    },
+    {
+     "id": "q076",
+     "repeat": 2,
+     "status": "timeout",
+     "start": 1354.58,
+     "time": 600.104,
+     "reported_time": null
+    },
+    {
+     "id": "q066",
+     "repeat": 1,
+     "status": "timeout",
+     "start": 1355.04,
+     "time": 600.104,
+     "reported_time": null
+    },
+    {
+     "id": "q023",
+     "repeat": 1,
+     "status": "timeout",
+     "start": 1950.427,
+     "time": 600.11,
+     "reported_time": null
+    },
+    {
+     "id": "q043",
+     "repeat": 1,
+     "status": "timeout",
+     "start": 1954.692,
+     "time": 600.111,
+     "reported_time": null
+    },
+    {
+     "id": "q049",
+     "repeat": 1,
+     "status": "timeout",
+     "start": 1954.699,
+     "time": 600.108,
+     "reported_time": null
+    },
+    {
+     "id": "q054",
+     "repeat": 3,
+     "status": "timeout",
+     "start": 1955.154,
+     "time": 600.109,
+     "reported_time": null
+    },
+    {
+     "id": "q046",
+     "repeat": 1,
+     "status": "timeout",
+     "start": 2550.546,
+     "time": 600.108,
+     "reported_time": null
+    },
+    {
+     "id": "q023",
+     "repeat": 3,
+     "status": "timeout",
+     "start": 2554.811,
+     "time": 600.107,
+     "reported_time": null
+    },
+    {
+     "id": "q074",
+     "repeat": 1,
+     "status": "timeout",
+     "start": 2554.821,
+     "time": 600.11,
+     "reported_time": null
+    },
+    {
+     "id": "q070",
+     "repeat": 3,
+     "status": "timeout",
+     "start": 2555.274,
+     "time": 600.106,
+     "reported_time": null
+    },
+    {
+     "id": "q035",
+     "repeat": 2,
+     "status": "timeout",
+     "start": 3150.666,
+     "time": 600.11,
+     "reported_time": null
+    },
+    {
+     "id": "q092",
+     "repeat": 1,
+     "status": "timeout",
+     "start": 3154.93,
+     "time": 600.108,
+     "reported_time": null
+    },
+    {
+     "id": "q097",
+     "repeat": 1,
+     "status": "timeout",
+     "start": 3154.944,
+     "time": 600.109,
+     "reported_time": null
+    },
+    {
+     "id": "q006",
+     "repeat": 2,
+     "status": "timeout",
+     "start": 3155.391,
+     "time": 600.11,
+     "reported_time": null
+    },
+    {
+     "id": "q038",
+     "repeat": 3,
+     "status": "timeout",
+     "start": 3750.788,
+     "time": 600.108,
+     "reported_time": null
+    },
+    {
+     "id": "q088",
+     "repeat": 2,
+     "status": "timeout",
+     "start": 3755.052,
+     "time": 600.109,
+     "reported_time": null
+    },
+    {
+     "id": "q040",
+     "repeat": 1,
+     "status": "timeout",
+     "start": 3755.064,
+     "time": 600.107,
+     "reported_time": null
+    },
+    {
+     "id": "q031",
+     "repeat": 2,
+     "status": "timeout",
+     "start": 3755.512,
+     "time": 600.107,
+     "reported_time": null
+    },
+    {
+     "id": "q087",
+     "repeat": 1,
+     "status": "timeout",
+     "start": 4350.903,
+     "time": 600.106,
+     "reported_time": null
+    },
+    {
+     "id": "q076",
+     "repeat": 1,
+     "status": "timeout",
+     "start": 4355.172,
+     "time": 600.11,
+     "reported_time": null
+    },
+    {
+     "id": "q056",
+     "repeat": 3,
+     "status": "timeout",
+     "start": 4355.178,
+     "time": 600.109,
+     "reported_time": null
+    },
+    {
+     "id": "q059",
+     "repeat": 1,
+     "status": "timeout",
+     "start": 4355.628,
+     "time": 600.108,
+     "reported_time": null
+    },
+    {
+     "id": "q002",
+     "repeat": 2,
+     "status": "timeout",
+     "start": 4951.021,
+     "time": 600.109,
+     "reported_time": null
+    },
+    {
+     "id": "q023",
+     "repeat": 2,
+     "status": "timeout",
+     "start": 4955.293,
+     "time": 600.107,
+     "reported_time": null
+    },
+    {
+     "id": "q094",
+     "repeat": 2,
+     "status": "timeout",
+     "start": 4955.299,
+     "time": 600.11,
+     "reported_time": null
+    },
+    {
+     "id": "q061",
+     "repeat": 3,
+     "status": "timeout",
+     "start": 4955.747,
+     "time": 600.109,
+     "reported_time": null
+    },
+    {
+     "id": "q007",
+     "repeat": 1,
+     "status": "timeout",
+     "start": 5551.143,
+     "time": 600.108,
+     "reported_time": null
+    },
+    {
+     "id": "q042",
+     "repeat": 3,
+     "status": "timeout",
+     "start": 5555.413,
+     "time": 600.107,
+     "reported_time": null
+    },
+    {
+     "id": "q028",
+     "repeat": 2,
+     "status": "timeout",
+     "start": 5555.421,
+     "time": 600.107,
+     "reported_time": null
+    },
+    {
+     "id": "q007",
+     "repeat": 2,
+     "status": "timeout",
+     "start": 5555.87,
+     "time": 600.108,
+     "reported_time": null
+    },
+    {
+     "id": "q091",
+     "repeat": 3,
+     "status": "timeout",
+     "start": 6151.264,
+     "time": 600.11,
+     "reported_time": null
+    },
+    {
+     "id": "q032",
+     "repeat": 3,
+     "status": "timeout",
+     "start": 6155.528,
+     "time": 600.109,
+     "reported_time": null
+    },
+    {
+     "id": "q097",
+     "repeat": 2,
+     "status": "timeout",
+     "start": 6155.54,
+     "time": 600.107,
+     "reported_time": null
+    },
+    {
+     "id": "q063",
+     "repeat": 3,
+     "status": "timeout",
+     "start": 6155.99,
+     "time": 600.107,
+     "reported_time": null
+    },
+    {
+     "id": "q092",
+     "repeat": 3,
+     "status": "timeout",
+     "start": 6751.386,
+     "time": 600.108,
+     "reported_time": null
+    },
+    {
+     "id": "q026",
+     "repeat": 3,
+     "status": "timeout",
+     "start": 6755.648,
+     "time": 600.108,
+     "reported_time": null
+    },
+    {
+     "id": "q016",
+     "repeat": 1,
+     "status": "timeout",
+     "start": 6755.66,
+     "time": 600.106,
+     "reported_time": null
+    },
+    {
+     "id": "q012",
+     "repeat": 1,
+     "status": "timeout",
+     "start": 6756.109,
+     "time": 600.108,
+     "reported_time": null
+    },
+    {
+     "id": "q006",
+     "repeat": 3,
+     "status": "timeout",
+     "start": 7351.505,
+     "time": 600.107,
+     "reported_time": null
+    },
+    {
+     "id": "q022",
+     "repeat": 3,
+     "status": "timeout",
+     "start": 7355.768,
+     "time": 600.108,
+     "reported_time": null
+    },
+    {
+     "id": "q029",
+     "repeat": 3,
+     "status": "timeout",
+     "start": 7355.778,
+     "time": 600.109,
+     "reported_time": null
+    },
+    {
+     "id": "q085",
+     "repeat": 2,
+     "status": "timeout",
+     "start": 7356.229,
+     "time": 600.107,
+     "reported_time": null
+    },
+    {
+     "id": "q075",
+     "repeat": 3,
+     "status": "timeout",
+     "start": 7951.625,
+     "time": 600.11,
+     "reported_time": null
+    },
+    {
+     "id": "q066",
+     "repeat": 3,
+     "status": "timeout",
+     "start": 7955.889,
+     "time": 600.11,
+     "reported_time": null
+    },
+    {
+     "id": "q054",
+     "repeat": 1,
+     "status": "timeout",
+     "start": 7955.901,
+     "time": 600.107,
+     "reported_time": null
+    },
+    {
+     "id": "q018",
+     "repeat": 1,
+     "status": "timeout",
+     "start": 7956.348,
+     "time": 600.108,
+     "reported_time": null
+    },
+    {
+     "id": "q004",
+     "repeat": 1,
+     "status": "timeout",
+     "start": 8551.746,
+     "time": 600.108,
+     "reported_time": null
+    },
+    {
+     "id": "q099",
+     "repeat": 2,
+     "status": "timeout",
+     "start": 8556.011,
+     "time": 600.107,
+     "reported_time": null
+    },
+    {
+     "id": "q035",
+     "repeat": 1,
+     "status": "timeout",
+     "start": 8556.018,
+     "time": 600.106,
+     "reported_time": null
+    },
+    {
+     "id": "q028",
+     "repeat": 3,
+     "status": "timeout",
+     "start": 8556.466,
+     "time": 600.11,
+     "reported_time": null
+    },
+    {
+     "id": "q021",
+     "repeat": 2,
+     "status": "timeout",
+     "start": 9151.866,
+     "time": 600.11,
+     "reported_time": null
+    },
+    {
+     "id": "q045",
+     "repeat": 3,
+     "status": "timeout",
+     "start": 9156.129,
+     "time": 600.109,
+     "reported_time": null
+    },
+    {
+     "id": "q056",
+     "repeat": 2,
+     "status": "timeout",
+     "start": 9156.133,
+     "time": 600.108,
+     "reported_time": null
+    },
+    {
+     "id": "q012",
+     "repeat": 2,
+     "status": "timeout",
+     "start": 9156.589,
+     "time": 600.107,
+     "reported_time": null
+    },
+    {
+     "id": "q100",
+     "repeat": 1,
+     "status": "timeout",
+     "start": 9751.986,
+     "time": 600.11,
+     "reported_time": null
+    },
+    {
+     "id": "q008",
+     "repeat": 2,
+     "status": "timeout",
+     "start": 9756.253,
+     "time": 600.108,
+     "reported_time": null
+    },
+    {
+     "id": "q011",
+     "repeat": 3,
+     "status": "timeout",
+     "start": 9756.254,
+     "time": 600.108,
+     "reported_time": null
+    },
+    {
+     "id": "q055",
+     "repeat": 3,
+     "status": "timeout",
+     "start": 9756.707,
+     "time": 600.111,
+     "reported_time": null
+    },
+    {
+     "id": "q003",
+     "repeat": 2,
+     "status": "timeout",
+     "start": 10352.105,
+     "time": 600.105,
+     "reported_time": null
+    },
+    {
+     "id": "q055",
+     "repeat": 2,
+     "status": "timeout",
+     "start": 10356.372,
+     "time": 600.107,
+     "reported_time": null
+    },
+    {
+     "id": "q030",
+     "repeat": 2,
+     "status": "timeout",
+     "start": 10356.373,
+     "time": 600.109,
+     "reported_time": null
+    },
+    {
+     "id": "q014",
+     "repeat": 3,
+     "status": "timeout",
+     "start": 10356.83,
+     "time": 600.108,
+     "reported_time": null
+    },
+    {
+     "id": "q033",
+     "repeat": 3,
+     "status": "timeout",
+     "start": 10952.223,
+     "time": 600.109,
+     "reported_time": null
+    },
+    {
+     "id": "q042",
+     "repeat": 2,
+     "status": "timeout",
+     "start": 10956.489,
+     "time": 600.109,
+     "reported_time": null
+    },
+    {
+     "id": "q032",
+     "repeat": 1,
+     "status": "timeout",
+     "start": 10956.495,
+     "time": 600.106,
+     "reported_time": null
+    },
+    {
+     "id": "q015",
+     "repeat": 2,
+     "status": "timeout",
+     "start": 10956.95,
+     "time": 600.109,
+     "reported_time": null
+    },
+    {
+     "id": "q090",
+     "repeat": 2,
+     "status": "timeout",
+     "start": 11552.345,
+     "time": 600.107,
+     "reported_time": null
+    },
+    {
+     "id": "q060",
+     "repeat": 2,
+     "status": "timeout",
+     "start": 11556.61,
+     "time": 600.108,
+     "reported_time": null
+    },
+    {
+     "id": "q039",
+     "repeat": 3,
+     "status": "timeout",
+     "start": 11556.615,
+     "time": 600.107,
+     "reported_time": null
+    },
+    {
+     "id": "q080",
+     "repeat": 3,
+     "status": "timeout",
+     "start": 11557.067,
+     "time": 600.106,
+     "reported_time": null
+    },
+    {
+     "id": "q074",
+     "repeat": 2,
+     "status": "timeout",
+     "start": 12152.465,
+     "time": 600.108,
+     "reported_time": null
+    },
+    {
+     "id": "q053",
+     "repeat": 1,
+     "status": "timeout",
+     "start": 12156.729,
+     "time": 600.112,
+     "reported_time": null
+    },
+    {
+     "id": "q004",
+     "repeat": 2,
+     "status": "timeout",
+     "start": 12156.733,
+     "time": 600.109,
+     "reported_time": null
+    },
+    {
+     "id": "q024",
+     "repeat": 1,
+     "status": "timeout",
+     "start": 12157.182,
+     "time": 600.11,
+     "reported_time": null
+    },
+    {
+     "id": "q019",
+     "repeat": 3,
+     "status": "timeout",
+     "start": 12752.585,
+     "time": 600.107,
+     "reported_time": null
+    },
+    {
+     "id": "q076",
+     "repeat": 3,
+     "status": "timeout",
+     "start": 12756.852,
+     "time": 600.105,
+     "reported_time": null
+    },
+    {
+     "id": "q090",
+     "repeat": 1,
+     "status": "timeout",
+     "start": 12756.852,
+     "time": 600.108,
+     "reported_time": null
+    },
+    {
+     "id": "q070",
+     "repeat": 1,
+     "status": "timeout",
+     "start": 12757.305,
+     "time": 600.109,
+     "reported_time": null
+    },
+    {
+     "id": "q030",
+     "repeat": 1,
+     "status": "timeout",
+     "start": 13352.703,
+     "time": 600.107,
+     "reported_time": null
+    },
+    {
+     "id": "q054",
+     "repeat": 2,
+     "status": "timeout",
+     "start": 13356.969,
+     "time": 600.105,
+     "reported_time": null
+    },
+    {
+     "id": "q053",
+     "repeat": 2,
+     "status": "timeout",
+     "start": 13356.971,
+     "time": 600.106,
+     "reported_time": null
+    },
+    {
+     "id": "q009",
+     "repeat": 2,
+     "status": "timeout",
+     "start": 13357.424,
+     "time": 600.112,
+     "reported_time": null
+    },
+    {
+     "id": "q039",
+     "repeat": 1,
+     "status": "timeout",
+     "start": 13952.823,
+     "time": 600.107,
+     "reported_time": null
+    },
+    {
+     "id": "q013",
+     "repeat": 1,
+     "status": "timeout",
+     "start": 13957.084,
+     "time": 600.107,
+     "reported_time": null
+    },
+    {
+     "id": "q096",
+     "repeat": 2,
+     "status": "timeout",
+     "start": 13957.09,
+     "time": 600.107,
+     "reported_time": null
+    },
+    {
+     "id": "q049",
+     "repeat": 2,
+     "status": "timeout",
+     "start": 13957.55,
+     "time": 600.107,
+     "reported_time": null
+    },
+    {
+     "id": "q095",
+     "repeat": 3,
+     "status": "timeout",
+     "start": 14552.943,
+     "time": 600.108,
+     "reported_time": null
+    },
+    {
+     "id": "q082",
+     "repeat": 1,
+     "status": "timeout",
+     "start": 14557.204,
+     "time": 600.104,
+     "reported_time": null
+    },
+    {
+     "id": "q001",
+     "repeat": 2,
+     "status": "timeout",
+     "start": 14557.205,
+     "time": 600.106,
+     "reported_time": null
+    },
+    {
+     "id": "q083",
+     "repeat": 1,
+     "status": "timeout",
+     "start": 14557.665,
+     "time": 600.106,
+     "reported_time": null
+    },
+    {
+     "id": "q068",
+     "repeat": 1,
+     "status": "timeout",
+     "start": 15153.064,
+     "time": 600.109,
+     "reported_time": null
+    },
+    {
+     "id": "q022",
+     "repeat": 2,
+     "status": "timeout",
+     "start": 15157.318,
+     "time": 600.109,
+     "reported_time": null
+    },
+    {
+     "id": "q073",
+     "repeat": 3,
+     "status": "timeout",
+     "start": 15157.325,
+     "time": 600.109,
+     "reported_time": null
+    },
+    {
+     "id": "q027",
+     "repeat": 3,
+     "status": "timeout",
+     "start": 15157.783,
+     "time": 600.11,
+     "reported_time": null
+    },
+    {
+     "id": "q098",
+     "repeat": 3,
+     "status": "timeout",
+     "start": 15753.182,
+     "time": 600.106,
+     "reported_time": null
+    },
+    {
+     "id": "q030",
+     "repeat": 3,
+     "status": "timeout",
+     "start": 15757.434,
+     "time": 600.116,
+     "reported_time": null
+    },
+    {
+     "id": "q058",
+     "repeat": 3,
+     "status": "timeout",
+     "start": 15757.438,
+     "time": 600.11,
+     "reported_time": null
+    },
+    {
+     "id": "q052",
+     "repeat": 2,
+     "status": "timeout",
+     "start": 15757.902,
+     "time": 600.108,
+     "reported_time": null
+    },
+    {
+     "id": "q063",
+     "repeat": 1,
+     "status": "timeout",
+     "start": 16353.299,
+     "time": 600.108,
+     "reported_time": null
+    },
+    {
+     "id": "q046",
+     "repeat": 2,
+     "status": "timeout",
+     "start": 16357.561,
+     "time": 600.106,
+     "reported_time": null
+    },
+    {
+     "id": "q060",
+     "repeat": 1,
+     "status": "timeout",
+     "start": 16357.562,
+     "time": 600.105,
+     "reported_time": null
+    },
+    {
+     "id": "q051",
+     "repeat": 3,
+     "status": "timeout",
+     "start": 16358.021,
+     "time": 600.108,
+     "reported_time": null
+    },
+    {
+     "id": "q088",
+     "repeat": 3,
+     "status": "timeout",
+     "start": 16953.418,
+     "time": 600.108,
+     "reported_time": null
+    },
+    {
+     "id": "q037",
+     "repeat": 1,
+     "status": "timeout",
+     "start": 16957.676,
+     "time": 600.108,
+     "reported_time": null
+    },
+    {
+     "id": "q096",
+     "repeat": 1,
+     "status": "timeout",
+     "start": 16957.68,
+     "time": 600.109,
+     "reported_time": null
+    },
+    {
+     "id": "q018",
+     "repeat": 2,
+     "status": "timeout",
+     "start": 16958.141,
+     "time": 600.11,
+     "reported_time": null
+    },
+    {
+     "id": "q078",
+     "repeat": 1,
+     "status": "timeout",
+     "start": 17553.54,
+     "time": 600.109,
+     "reported_time": null
+    },
+    {
+     "id": "q028",
+     "repeat": 1,
+     "status": "timeout",
+     "start": 17557.794,
+     "time": 600.106,
+     "reported_time": null
+    },
+    {
+     "id": "q018",
+     "repeat": 3,
+     "status": "timeout",
+     "start": 17557.799,
+     "time": 600.107,
+     "reported_time": null
+    },
+    {
+     "id": "q059",
+     "repeat": 3,
+     "status": "timeout",
+     "start": 17558.259,
+     "time": 600.109,
+     "reported_time": null
+    },
+    {
+     "id": "q017",
+     "repeat": 3,
+     "status": "timeout",
+     "start": 18153.66,
+     "time": 600.108,
+     "reported_time": null
+    },
+    {
+     "id": "q037",
+     "repeat": 3,
+     "status": "timeout",
+     "start": 18157.913,
+     "time": 600.109,
+     "reported_time": null
+    },
+    {
+     "id": "q036",
+     "repeat": 3,
+     "status": "timeout",
+     "start": 18157.918,
+     "time": 600.108,
+     "reported_time": null
+    },
+    {
+     "id": "q007",
+     "repeat": 3,
+     "status": "timeout",
+     "start": 18158.378,
+     "time": 600.109,
+     "reported_time": null
+    },
+    {
+     "id": "q085",
+     "repeat": 3,
+     "status": "timeout",
+     "start": 18753.781,
+     "time": 600.109,
+     "reported_time": null
+    },
+    {
+     "id": "q072",
+     "repeat": 3,
+     "status": "timeout",
+     "start": 18758.029,
+     "time": 600.11,
+     "reported_time": null
+    },
+    {
+     "id": "q009",
+     "repeat": 1,
+     "status": "timeout",
+     "start": 18758.037,
+     "time": 600.107,
+     "reported_time": null
+    },
+    {
+     "id": "q004",
+     "repeat": 3,
+     "status": "timeout",
+     "start": 18758.501,
+     "time": 600.109,
+     "reported_time": null
+    },
+    {
+     "id": "q079",
+     "repeat": 3,
+     "status": "timeout",
+     "start": 19353.903,
+     "time": 600.111,
+     "reported_time": null
+    },
+    {
+     "id": "q041",
+     "repeat": 3,
+     "status": "timeout",
+     "start": 19358.149,
+     "time": 600.108,
+     "reported_time": null
+    },
+    {
+     "id": "q087",
+     "repeat": 2,
+     "status": "timeout",
+     "start": 19358.156,
+     "time": 600.108,
+     "reported_time": null
+    },
+    {
+     "id": "q047",
+     "repeat": 3,
+     "status": "timeout",
+     "start": 19358.621,
+     "time": 600.109,
+     "reported_time": null
+    },
+    {
+     "id": "q040",
+     "repeat": 3,
+     "status": "timeout",
+     "start": 19954.027,
+     "time": 600.11,
+     "reported_time": null
+    },
+    {
+     "id": "q072",
+     "repeat": 1,
+     "status": "timeout",
+     "start": 19958.271,
+     "time": 600.112,
+     "reported_time": null
+    },
+    {
+     "id": "q022",
+     "repeat": 1,
+     "status": "timeout",
+     "start": 19958.276,
+     "time": 600.107,
+     "reported_time": null
+    },
+    {
+     "id": "q065",
+     "repeat": 1,
+     "status": "timeout",
+     "start": 19958.743,
+     "time": 600.109,
+     "reported_time": null
+    },
+    {
+     "id": "q061",
+     "repeat": 1,
+     "status": "error",
+     "start": 20554.15,
+     "time": 133.872,
+     "reported_time": null,
+     "detail": "error: io: connection timed out: 127.0.0.1:5000\n"
+    },
+    {
+     "id": "q010",
+     "repeat": 1,
+     "status": "error",
+     "start": 20558.394,
+     "time": 133.723,
+     "reported_time": null,
+     "detail": "error: io: connection timed out: 127.0.0.1:5000\n"
+    },
+    {
+     "id": "q064",
+     "repeat": 2,
+     "status": "error",
+     "start": 20558.395,
+     "time": 133.721,
+     "reported_time": null,
+     "detail": "error: io: connection timed out: 127.0.0.1:5000\n"
+    },
+    {
+     "id": "q045",
+     "repeat": 2,
+     "status": "error",
+     "start": 20558.865,
+     "time": 133.252,
+     "reported_time": null,
+     "detail": "error: io: connection timed out: 127.0.0.1:5000\n"
+    },
+    {
+     "id": "q024",
+     "repeat": 2,
+     "status": "error",
+     "start": 20688.034,
+     "time": 135.155,
+     "reported_time": null,
+     "detail": "error: io: connection timed out: 127.0.0.1:5000\n"
+    },
+    {
+     "id": "q079",
+     "repeat": 1,
+     "status": "error",
+     "start": 20692.125,
+     "time": 135.159,
+     "reported_time": null,
+     "detail": "error: io: connection timed out: 127.0.0.1:5000\n"
+    },
+    {
+     "id": "q032",
+     "repeat": 2,
+     "status": "error",
+     "start": 20692.126,
+     "time": 135.16,
+     "reported_time": null,
+     "detail": "error: io: connection timed out: 127.0.0.1:5000\n"
+    },
+    {
+     "id": "q068",
+     "repeat": 2,
+     "status": "error",
+     "start": 20692.13,
+     "time": 135.16,
+     "reported_time": null,
+     "detail": "error: io: connection timed out: 127.0.0.1:5000\n"
+    },
+    {
+     "id": "q052",
+     "repeat": 1,
+     "status": "error",
+     "start": 20823.203,
+     "time": 135.154,
+     "reported_time": null,
+     "detail": "error: io: connection timed out: 127.0.0.1:5000\n"
+    },
+    {
+     "id": "q034",
+     "repeat": 3,
+     "status": "error",
+     "start": 20827.294,
+     "time": 135.159,
+     "reported_time": null,
+     "detail": "error: io: connection timed out: 127.0.0.1:5000\n"
+    },
+    {
+     "id": "q005",
+     "repeat": 3,
+     "status": "error",
+     "start": 20827.295,
+     "time": 135.156,
+     "reported_time": null,
+     "detail": "error: io: connection timed out: 127.0.0.1:5000\n"
+    },
+    {
+     "id": "q084",
+     "repeat": 1,
+     "status": "error",
+     "start": 20827.302,
+     "time": 135.151,
+     "reported_time": null,
+     "detail": "error: io: connection timed out: 127.0.0.1:5000\n"
+    },
+    {
+     "id": "q003",
+     "repeat": 1,
+     "status": "error",
+     "start": 20958.366,
+     "time": 135.162,
+     "reported_time": null,
+     "detail": "error: io: connection timed out: 127.0.0.1:5000\n"
+    },
+    {
+     "id": "q016",
+     "repeat": 2,
+     "status": "error",
+     "start": 20962.462,
+     "time": 135.16,
+     "reported_time": null,
+     "detail": "error: io: connection timed out: 127.0.0.1:5000\n"
+    },
+    {
+     "id": "q071",
+     "repeat": 2,
+     "status": "error",
+     "start": 20962.463,
+     "time": 135.159,
+     "reported_time": null,
+     "detail": "error: io: connection timed out: 127.0.0.1:5000\n"
+    },
+    {
+     "id": "q058",
+     "repeat": 1,
+     "status": "error",
+     "start": 20962.467,
+     "time": 135.154,
+     "reported_time": null,
+     "detail": "error: io: connection timed out: 127.0.0.1:5000\n"
+    },
+    {
+     "id": "q063",
+     "repeat": 2,
+     "status": "error",
+     "start": 21093.537,
+     "time": 135.156,
+     "reported_time": null,
+     "detail": "error: io: connection timed out: 127.0.0.1:5000\n"
+    },
+    {
+     "id": "q097",
+     "repeat": 3,
+     "status": "error",
+     "start": 21097.628,
+     "time": 135.159,
+     "reported_time": null,
+     "detail": "error: io: connection timed out: 127.0.0.1:5000\n"
+    },
+    {
+     "id": "q036",
+     "repeat": 2,
+     "status": "error",
+     "start": 21097.632,
+     "time": 135.155,
+     "reported_time": null,
+     "detail": "error: io: connection timed out: 127.0.0.1:5000\n"
+    },
+    {
+     "id": "q072",
+     "repeat": 2,
+     "status": "error",
+     "start": 21097.638,
+     "time": 135.152,
+     "reported_time": null,
+     "detail": "error: io: connection timed out: 127.0.0.1:5000\n"
+    },
+    {
+     "id": "q042",
+     "repeat": 1,
+     "status": "error",
+     "start": 21228.705,
+     "time": 135.156,
+     "reported_time": null,
+     "detail": "error: io: connection timed out: 127.0.0.1:5000\n"
+    },
+    {
+     "id": "q064",
+     "repeat": 1,
+     "status": "error",
+     "start": 21232.796,
+     "time": 135.16,
+     "reported_time": null,
+     "detail": "error: io: connection timed out: 127.0.0.1:5000\n"
+    },
+    {
+     "id": "q066",
+     "repeat": 2,
+     "status": "error",
+     "start": 21232.8,
+     "time": 135.157,
+     "reported_time": null,
+     "detail": "error: io: connection timed out: 127.0.0.1:5000\n"
+    },
+    {
+     "id": "q082",
+     "repeat": 2,
+     "status": "error",
+     "start": 21232.801,
+     "time": 135.158,
+     "reported_time": null,
+     "detail": "error: io: connection timed out: 127.0.0.1:5000\n"
+    },
+    {
+     "id": "q051",
+     "repeat": 1,
+     "status": "error",
+     "start": 21363.87,
+     "time": 135.164,
+     "reported_time": null,
+     "detail": "error: io: connection timed out: 127.0.0.1:5000\n"
+    },
+    {
+     "id": "q011",
+     "repeat": 2,
+     "status": "error",
+     "start": 21367.965,
+     "time": 135.165,
+     "reported_time": null,
+     "detail": "error: io: connection timed out: 127.0.0.1:5000\n"
+    },
+    {
+     "id": "q005",
+     "repeat": 2,
+     "status": "error",
+     "start": 21367.969,
+     "time": 135.16,
+     "reported_time": null,
+     "detail": "error: io: connection timed out: 127.0.0.1:5000\n"
+    },
+    {
+     "id": "q025",
+     "repeat": 1,
+     "status": "error",
+     "start": 21367.97,
+     "time": 135.154,
+     "reported_time": null,
+     "detail": "error: io: connection timed out: 127.0.0.1:5000\n"
+    },
+    {
+     "id": "q024",
+     "repeat": 3,
+     "status": "error",
+     "start": 21499.046,
+     "time": 135.154,
+     "reported_time": null,
+     "detail": "error: io: connection timed out: 127.0.0.1:5000\n"
+    },
+    {
+     "id": "q093",
+     "repeat": 1,
+     "status": "error",
+     "start": 21503.131,
+     "time": 135.164,
+     "reported_time": null,
+     "detail": "error: io: connection timed out: 127.0.0.1:5000\n"
+    },
+    {
+     "id": "q086",
+     "repeat": 2,
+     "status": "error",
+     "start": 21503.135,
+     "time": 135.156,
+     "reported_time": null,
+     "detail": "error: io: connection timed out: 127.0.0.1:5000\n"
+    },
+    {
+     "id": "q011",
+     "repeat": 1,
+     "status": "error",
+     "start": 21503.143,
+     "time": 135.151,
+     "reported_time": null,
+     "detail": "error: io: connection timed out: 127.0.0.1:5000\n"
+    },
+    {
+     "id": "q013",
+     "repeat": 3,
+     "status": "error",
+     "start": 21634.211,
+     "time": 135.154,
+     "reported_time": null,
+     "detail": "error: io: connection timed out: 127.0.0.1:5000\n"
+    },
+    {
+     "id": "q041",
+     "repeat": 1,
+     "status": "error",
+     "start": 21638.302,
+     "time": 135.166,
+     "reported_time": null,
+     "detail": "error: io: connection timed out: 127.0.0.1:5000\n"
+    },
+    {
+     "id": "q062",
+     "repeat": 2,
+     "status": "error",
+     "start": 21638.307,
+     "time": 135.154,
+     "reported_time": null,
+     "detail": "error: io: connection timed out: 127.0.0.1:5000\n"
+    },
+    {
+     "id": "q034",
+     "repeat": 2,
+     "status": "error",
+     "start": 21638.307,
+     "time": 135.153,
+     "reported_time": null,
+     "detail": "error: io: connection timed out: 127.0.0.1:5000\n"
+    },
+    {
+     "id": "q043",
+     "repeat": 3,
+     "status": "error",
+     "start": 21769.377,
+     "time": 135.155,
+     "reported_time": null,
+     "detail": "error: io: connection timed out: 127.0.0.1:5000\n"
+    },
+    {
+     "id": "q052",
+     "repeat": 3,
+     "status": "error",
+     "start": 21773.47,
+     "time": 135.166,
+     "reported_time": null,
+     "detail": "error: io: connection timed out: 127.0.0.1:5000\n"
+    },
+    {
+     "id": "q008",
+     "repeat": 3,
+     "status": "error",
+     "start": 21773.473,
+     "time": 135.161,
+     "reported_time": null,
+     "detail": "error: io: connection timed out: 127.0.0.1:5000\n"
+    },
+    {
+     "id": "q047",
+     "repeat": 2,
+     "status": "error",
+     "start": 21773.479,
+     "time": 135.149,
+     "reported_time": null,
+     "detail": "error: io: connection timed out: 127.0.0.1:5000\n"
+    },
+    {
+     "id": "q027",
+     "repeat": 2,
+     "status": "error",
+     "start": 21904.544,
+     "time": 135.161,
+     "reported_time": null,
+     "detail": "error: io: connection timed out: 127.0.0.1:5000\n"
+    },
+    {
+     "id": "q061",
+     "repeat": 2,
+     "status": "error",
+     "start": 21908.636,
+     "time": 135.163,
+     "reported_time": null,
+     "detail": "error: io: connection timed out: 127.0.0.1:5000\n"
+    },
+    {
+     "id": "q003",
+     "repeat": 3,
+     "status": "error",
+     "start": 21908.64,
+     "time": 135.157,
+     "reported_time": null,
+     "detail": "error: io: connection timed out: 127.0.0.1:5000\n"
+    },
+    {
+     "id": "q088",
+     "repeat": 1,
+     "status": "error",
+     "start": 21908.65,
+     "time": 135.147,
+     "reported_time": null,
+     "detail": "error: io: connection timed out: 127.0.0.1:5000\n"
+    },
+    {
+     "id": "q062",
+     "repeat": 3,
+     "status": "error",
+     "start": 22039.718,
+     "time": 135.156,
+     "reported_time": null,
+     "detail": "error: io: connection timed out: 127.0.0.1:5000\n"
+    },
+    {
+     "id": "q050",
+     "repeat": 1,
+     "status": "error",
+     "start": 22043.806,
+     "time": 135.158,
+     "reported_time": null,
+     "detail": "error: io: connection timed out: 127.0.0.1:5000\n"
+    },
+    {
+     "id": "q094",
+     "repeat": 3,
+     "status": "error",
+     "start": 22043.806,
+     "time": 135.16,
+     "reported_time": null,
+     "detail": "error: io: connection timed out: 127.0.0.1:5000\n"
+    },
+    {
+     "id": "q099",
+     "repeat": 1,
+     "status": "error",
+     "start": 22043.811,
+     "time": 135.159,
+     "reported_time": null,
+     "detail": "error: io: connection timed out: 127.0.0.1:5000\n"
+    },
+    {
+     "id": "q015",
+     "repeat": 3,
+     "status": "error",
+     "start": 22174.883,
+     "time": 135.154,
+     "reported_time": null,
+     "detail": "error: io: connection timed out: 127.0.0.1:5000\n"
+    },
+    {
+     "id": "q060",
+     "repeat": 3,
+     "status": "error",
+     "start": 22178.973,
+     "time": 135.157,
+     "reported_time": null,
+     "detail": "error: io: connection timed out: 127.0.0.1:5000\n"
+    },
+    {
+     "id": "q027",
+     "repeat": 1,
+     "status": "error",
+     "start": 22178.977,
+     "time": 135.155,
+     "reported_time": null,
+     "detail": "error: io: connection timed out: 127.0.0.1:5000\n"
+    },
+    {
+     "id": "q038",
+     "repeat": 1,
+     "status": "error",
+     "start": 22178.979,
+     "time": 135.155,
+     "reported_time": null,
+     "detail": "error: io: connection timed out: 127.0.0.1:5000\n"
+    },
+    {
+     "id": "q025",
+     "repeat": 2,
+     "status": "error",
+     "start": 22310.049,
+     "time": 135.155,
+     "reported_time": null,
+     "detail": "error: io: connection timed out: 127.0.0.1:5000\n"
+    },
+    {
+     "id": "q086",
+     "repeat": 1,
+     "status": "error",
+     "start": 22314.14,
+     "time": 135.165,
+     "reported_time": null,
+     "detail": "error: io: connection timed out: 127.0.0.1:5000\n"
+    },
+    {
+     "id": "q057",
+     "repeat": 1,
+     "status": "error",
+     "start": 22314.143,
+     "time": 135.16,
+     "reported_time": null,
+     "detail": "error: io: connection timed out: 127.0.0.1:5000\n"
+    },
+    {
+     "id": "q094",
+     "repeat": 1,
+     "status": "error",
+     "start": 22314.145,
+     "time": 135.155,
+     "reported_time": null,
+     "detail": "error: io: connection timed out: 127.0.0.1:5000\n"
+    },
+    {
+     "id": "q029",
+     "repeat": 2,
+     "status": "error",
+     "start": 22445.214,
+     "time": 135.162,
+     "reported_time": null,
+     "detail": "error: io: connection timed out: 127.0.0.1:5000\n"
+    },
+    {
+     "id": "q084",
+     "repeat": 2,
+     "status": "error",
+     "start": 22449.309,
+     "time": 135.16,
+     "reported_time": null,
+     "detail": "error: io: connection timed out: 127.0.0.1:5000\n"
+    },
+    {
+     "id": "q070",
+     "repeat": 2,
+     "status": "error",
+     "start": 22449.314,
+     "time": 135.154,
+     "reported_time": null,
+     "detail": "error: io: connection timed out: 127.0.0.1:5000\n"
+    },
+    {
+     "id": "q057",
+     "repeat": 2,
+     "status": "error",
+     "start": 22449.319,
+     "time": 135.15,
+     "reported_time": null,
+     "detail": "error: io: connection timed out: 127.0.0.1:5000\n"
+    },
+    {
+     "id": "q033",
+     "repeat": 1,
+     "status": "error",
+     "start": 22580.384,
+     "time": 135.156,
+     "reported_time": null,
+     "detail": "error: io: connection timed out: 127.0.0.1:5000\n"
+    },
+    {
+     "id": "q069",
+     "repeat": 3,
+     "status": "error",
+     "start": 22584.476,
+     "time": 135.158,
+     "reported_time": null,
+     "detail": "error: io: connection timed out: 127.0.0.1:5000\n"
+    },
+    {
+     "id": "q046",
+     "repeat": 3,
+     "status": "error",
+     "start": 22584.48,
+     "time": 135.157,
+     "reported_time": null,
+     "detail": "error: io: connection timed out: 127.0.0.1:5000\n"
+    },
+    {
+     "id": "q091",
+     "repeat": 2,
+     "status": "error",
+     "start": 22584.481,
+     "time": 135.154,
+     "reported_time": null,
+     "detail": "error: io: connection timed out: 127.0.0.1:5000\n"
+    },
+    {
+     "id": "q074",
+     "repeat": 3,
+     "status": "error",
+     "start": 22715.553,
+     "time": 135.154,
+     "reported_time": null,
+     "detail": "error: io: connection timed out: 127.0.0.1:5000\n"
+    },
+    {
+     "id": "q001",
+     "repeat": 1,
+     "status": "error",
+     "start": 22719.642,
+     "time": 135.163,
+     "reported_time": null,
+     "detail": "error: io: connection timed out: 127.0.0.1:5000\n"
+    },
+    {
+     "id": "q048",
+     "repeat": 2,
+     "status": "error",
+     "start": 22719.646,
+     "time": 135.157,
+     "reported_time": null,
+     "detail": "error: io: connection timed out: 127.0.0.1:5000\n"
+    },
+    {
+     "id": "q020",
+     "repeat": 1,
+     "status": "error",
+     "start": 22719.648,
+     "time": 135.159,
+     "reported_time": null,
+     "detail": "error: io: connection timed out: 127.0.0.1:5000\n"
+    },
+    {
+     "id": "q100",
+     "repeat": 2,
+     "status": "error",
+     "start": 22850.721,
+     "time": 135.159,
+     "reported_time": null,
+     "detail": "error: io: connection timed out: 127.0.0.1:5000\n"
+    },
+    {
+     "id": "q065",
+     "repeat": 3,
+     "status": "error",
+     "start": 22854.812,
+     "time": 135.16,
+     "reported_time": null,
+     "detail": "error: io: connection timed out: 127.0.0.1:5000\n"
+    },
+    {
+     "id": "q002",
+     "repeat": 3,
+     "status": "error",
+     "start": 22854.814,
+     "time": 135.158,
+     "reported_time": null,
+     "detail": "error: io: connection timed out: 127.0.0.1:5000\n"
+    },
+    {
+     "id": "q093",
+     "repeat": 2,
+     "status": "error",
+     "start": 22854.816,
+     "time": 135.163,
+     "reported_time": null,
+     "detail": "error: io: connection timed out: 127.0.0.1:5000\n"
+    },
+    {
+     "id": "q031",
+     "repeat": 1,
+     "status": "error",
+     "start": 22985.894,
+     "time": 135.151,
+     "reported_time": null,
+     "detail": "error: io: connection timed out: 127.0.0.1:5000\n"
+    },
+    {
+     "id": "q093",
+     "repeat": 3,
+     "status": "error",
+     "start": 22989.98,
+     "time": 135.16,
+     "reported_time": null,
+     "detail": "error: io: connection timed out: 127.0.0.1:5000\n"
+    },
+    {
+     "id": "q037",
+     "repeat": 2,
+     "status": "error",
+     "start": 22989.985,
+     "time": 135.158,
+     "reported_time": null,
+     "detail": "error: io: connection timed out: 127.0.0.1:5000\n"
+    },
+    {
+     "id": "q035",
+     "repeat": 3,
+     "status": "error",
+     "start": 22989.992,
+     "time": 135.15,
+     "reported_time": null,
+     "detail": "error: io: connection timed out: 127.0.0.1:5000\n"
+    },
+    {
+     "id": "q034",
+     "repeat": 1,
+     "status": "error",
+     "start": 23121.053,
+     "time": 135.161,
+     "reported_time": null,
+     "detail": "error: io: connection timed out: 127.0.0.1:5000\n"
+    },
+    {
+     "id": "q008",
+     "repeat": 1,
+     "status": "error",
+     "start": 23125.15,
+     "time": 135.158,
+     "reported_time": null,
+     "detail": "error: io: connection timed out: 127.0.0.1:5000\n"
+    },
+    {
+     "id": "q053",
+     "repeat": 3,
+     "status": "error",
+     "start": 23125.15,
+     "time": 135.165,
+     "reported_time": null,
+     "detail": "error: io: connection timed out: 127.0.0.1:5000\n"
+    },
+    {
+     "id": "q047",
+     "repeat": 1,
+     "status": "error",
+     "start": 23125.156,
+     "time": 135.156,
+     "reported_time": null,
+     "detail": "error: io: connection timed out: 127.0.0.1:5000\n"
+    },
+    {
+     "id": "q041",
+     "repeat": 2,
+     "status": "error",
+     "start": 23256.224,
+     "time": 135.161,
+     "reported_time": null,
+     "detail": "error: io: connection timed out: 127.0.0.1:5000\n"
+    },
+    {
+     "id": "q019",
+     "repeat": 2,
+     "status": "error",
+     "start": 23260.318,
+     "time": 135.16,
+     "reported_time": null,
+     "detail": "error: io: connection timed out: 127.0.0.1:5000\n"
+    },
+    {
+     "id": "q077",
+     "repeat": 1,
+     "status": "error",
+     "start": 23260.323,
+     "time": 135.151,
+     "reported_time": null,
+     "detail": "error: io: connection timed out: 127.0.0.1:5000\n"
+    },
+    {
+     "id": "q095",
+     "repeat": 1,
+     "status": "error",
+     "start": 23260.328,
+     "time": 135.151,
+     "reported_time": null,
+     "detail": "error: io: connection timed out: 127.0.0.1:5000\n"
+    },
+    {
+     "id": "q015",
+     "repeat": 1,
+     "status": "error",
+     "start": 23391.399,
+     "time": 135.153,
+     "reported_time": null,
+     "detail": "error: io: connection timed out: 127.0.0.1:5000\n"
+    },
+    {
+     "id": "q082",
+     "repeat": 3,
+     "status": "error",
+     "start": 23395.485,
+     "time": 135.167,
+     "reported_time": null,
+     "detail": "error: io: connection timed out: 127.0.0.1:5000\n"
+    }
+   ]
   }
  ],
+ "missing": [],
  "production": [
   {
    "machine": "c6a.metal",
@@ -7062,6 +10080,29 @@
    "challenger_reasons": [],
    "level": "production",
    "demote": false
+  },
+  {
+   "machine": "c6a.metal",
+   "directory": "rayforce",
+   "category": "challenger",
+   "restarts": 0,
+   "crashed": 0,
+   "timeouts": 132,
+   "random_gap": 36.59223331695308,
+   "standard_gap": 1.0651955467043293,
+   "standard_date": "2026-11-06",
+   "widening": 34.35259697636545,
+   "passes": false,
+   "reasons": [
+    "132 executions hit the timeout of 600 s",
+    "the gap to ClickHouse widens 34.4 times"
+   ],
+   "challenger_passes": false,
+   "challenger_reasons": [
+    "the gap to ClickHouse widens 34.4 times"
+   ],
+   "level": "enthusiast",
+   "demote": true
   }
  ]
 }
